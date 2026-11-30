@@ -149,12 +149,11 @@ jobs:
             exit 1
           fi
           echo "Stock $line"
+          src_paths=
           if grep -qaF '../src-wine/dlls/ntdll/unix/' "$dir/files/lib/wine/aarch64-unix/ntdll.so"; then
             src_paths=relative
-          else
-            src_paths=absolute
           fi
-          echo "Stock source paths: $src_paths"
+          echo "Stock source paths: ${src_paths:-profile default}"
           {
             echo "STOCK_DIR=$dir"
             echo "SRC_PATHS=$src_paths"
