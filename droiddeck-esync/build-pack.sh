@@ -71,6 +71,15 @@ build() {
       exit 2
       ;;
   esac
+  case ${SRC_PATHS:-} in
+    relative) conf="../$(basename "$s")/configure" ;;
+    absolute) conf="$s/configure" ;;
+    "") ;;
+    *)
+      echo "unknown SRC_PATHS ${SRC_PATHS}" >&2
+      exit 2
+      ;;
+  esac
   local env=(STRIP=llvm-strip AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib
     CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ LD=aarch64-linux-gnu-ld
     RC=aarch64-w64-mingw32-windres WIDL=aarch64-w64-mingw32-widl PKG_CONFIG=aarch64-linux-gnu-pkg-config
