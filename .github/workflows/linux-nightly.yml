@@ -548,7 +548,7 @@ jobs:
     timeout-minutes: 90
     env:
       COMMIT: ${{ needs.plan.outputs.fex }}
-      DDP_FEX_PATCHES_REF: 6694bcfef6664be85c0f4102e43fe50e1b1fe00a
+      DDP_FEX_PATCHES_REF: 948c77b35e365edb7bc2b54bef8b9fb923137ff3
     steps:
       - uses: actions/checkout@v4
         with:
