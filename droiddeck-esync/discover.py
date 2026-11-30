@@ -119,6 +119,9 @@ def load_flavors(path: Path) -> dict:
         prep = wine.get("prep")
         if not isinstance(prep, str) or (prep and not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", prep)) or ".." in prep.split("/"):
             fail(f"{name}: wine.prep must be a path inside the checkout or empty")
+        patches = wine.get("patches", "")
+        if not isinstance(patches, str) or (patches and not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", patches)) or ".." in patches.split("/"):
+            fail(f"{name}: wine.patches must be a directory inside the checkout or empty")
         if cfg.get("list") == "tags":
             families = cfg.get("families")
             if not isinstance(families, dict) or not families:
@@ -162,6 +165,7 @@ def candidate(flavor: str, cfg: dict, tag: str, asset: str = "", token: str = ""
         "submodules": " ".join(cfg["wine"]["submodules"]),
         "clone": cfg["wine"]["clone"],
         "prep": cfg["wine"]["prep"],
+        "wine_patches": cfg["wine"].get("patches", ""),
         "build_dir": cfg["build_dir"],
     }
 

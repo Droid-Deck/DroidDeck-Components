@@ -93,6 +93,7 @@ jobs:
       SUBMODULES: ${{ matrix.submodules }}
       CLONE: ${{ matrix.clone }}
       PREP: ${{ matrix.prep }}
+      WINE_PATCHES: ${{ matrix.wine_patches }}
       BUILD_DIR: ${{ matrix.build_dir }}
       HAVE_DEPOT_LOGIN: ${{ secrets.STEAM_DEPOT_USER != '' && secrets.STEAM_DEPOT_TOKEN != '' }}
     steps:
@@ -214,6 +215,12 @@ jobs:
               echo "::error::$PREP failed"
               exit 1
             fi
+          fi
+          if [ -n "$WINE_PATCHES" ] && [ -d "src/$WINE_PATCHES" ]; then
+            find "src/$WINE_PATCHES" -name '*.patch' | LC_ALL=C sort | while read -r p; do
+              echo "source wine patch: ${p#src/}"
+              patch -d src/wine -Np1 < "$p"
+            done
           fi
           test -f src/wine/server/protocol.def
           image=$(python3 droiddeck-esync/discover.py sdk-image src/Makefile.in)

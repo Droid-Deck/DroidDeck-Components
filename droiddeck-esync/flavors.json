@@ -67,7 +67,7 @@
     "arm64\\.tar\\.(gz|xz)$"
    ],
    "keep": 3,
-   "rev": 2,
+   "rev": 3,
    "series": "cachyos-11",
    "profile": "cachyos",
    "source_match": false,
@@ -77,7 +77,8 @@
      "wine"
     ],
     "clone": "shallow",
-    "prep": ""
+    "prep": "",
+    "patches": "patches/wine"
    }
   }
  }

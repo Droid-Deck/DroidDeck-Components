@@ -126,7 +126,7 @@ and manual runs elsewhere only build.
    series (a `<key>-r<rev>-<series digest>.failed` asset in the flavor's release). Naming the tag
    in a manual run builds it anyway.
 2. Each build runs on an arm64 runner with a read-only token, since it runs upstream code: the
-   wine source is checked out at the tag (GE also runs its `protonprep-valve-staging.sh`),
+   wine source is checked out at the tag (GE also runs its `protonprep-valve-staging.sh`, and CachyOS applies its own `patches/wine` like its Makefile does),
    `build-pack.sh` builds a control and a patched pair inside the SDK image named by the
    source's own `Makefile.in` (arm64-llvm), at the flavor's `build_dir` in `flavors.json` (the
    path the release itself was built at, which ends up in the binaries), and `make_pack.py` makes

@@ -759,7 +759,7 @@ class DiscoverTest(unittest.TestCase):
         self.assertEqual(rows["ge-GE-Proton11-7-aarch64"], {
             "key": "ge-GE-Proton11-7-aarch64", "flavor": "ge", "repo": "GloriousEggroll/proton-ge-custom", "tag": "GE-Proton11-7",
             "asset": "GE-Proton11-7-aarch64.tar.xz", "token": "", "depot_app": "", "rev": 1, "series": "valve-11", "profile": "valve",
-            "source_match": False, "submodules": "wine wine-staging", "clone": "treeless", "prep": "patches/protonprep-valve-staging.sh",
+            "source_match": False, "submodules": "wine wine-staging", "clone": "treeless", "prep": "patches/protonprep-valve-staging.sh", "wine_patches": "",
             "build_dir": "/home/tcrider/build"})
         experimental = rows["valve-experimental-11.0-20260910b"]
         self.assertEqual((experimental["token"], experimental["depot_app"], experimental["asset"], experimental["source_match"]),
@@ -772,6 +772,19 @@ class DiscoverTest(unittest.TestCase):
         self.assertNotIn("GE-Proton11-4", stdout)
         lines = self.output.read_text().splitlines()
         self.assertEqual(lines, [f"matrix={json.dumps(matrix, sort_keys=True, separators=(',', ':'))}", "count=3", "unindexed=0", "revoke=0"])
+
+    def test_source_wine_patches_reach_the_matrix(self):
+        flavors = json.loads(json.dumps(self.FLAVORS))
+        flavors["flavors"]["ge"]["wine"]["patches"] = "patches/wine"
+        self.flavors_file.write_text(json.dumps(flavors))
+        code, stdout, stderr = self.discover(flavor="ge", ref="GE-Proton11-7")
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual([row["wine_patches"] for row in json.loads(stdout)["include"]], ["patches/wine"])
+        flavors["flavors"]["ge"]["wine"]["patches"] = "../wine"
+        self.flavors_file.write_text(json.dumps(flavors))
+        code, _, stderr = self.discover(flavor="ge", ref="GE-Proton11-7")
+        self.assertNotEqual(code, 0)
+        self.assertIn("wine.patches must be a directory inside the checkout", stderr)
 
     def test_a_new_patch_rev_rebuilds(self):
         bumped = json.loads(json.dumps(self.FLAVORS))
