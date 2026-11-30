@@ -1,148 +1,284 @@
-diff --git a/patches/fex/0001-Windows-track-executable-non-image-section-views-rep.patch b/patches/fex/0001-Windows-track-executable-non-image-section-views-rep.patch
-index 8f68b5b..cf15a22 100644
---- a/patches/fex/0001-Windows-track-executable-non-image-section-views-rep.patch
-+++ b/patches/fex/0001-Windows-track-executable-non-image-section-views-rep.patch
-@@ -30,8 +30,7 @@ the fault came from the following one.
+diff --git a/patches/fex/0002-ARM64EC-only-treat-MEM_IMAGE-views-as-images-in-Hand.patch b/patches/fex/0002-ARM64EC-only-treat-MEM_IMAGE-views-as-images-in-Hand.patch
+index 72b247b..7bdf9c1 100644
+--- a/patches/fex/0002-ARM64EC-only-treat-MEM_IMAGE-views-as-images-in-Hand.patch
++++ b/patches/fex/0002-ARM64EC-only-treat-MEM_IMAGE-views-as-images-in-Hand.patch
+@@ -24,8 +24,12 @@ Also bump the package version so it installs alongside 2609-d2rfix.
+  Source/Windows/ARM64EC/Module.cpp | 11 +++++++++++
+  1 file changed, 11 insertions(+)
  
- ---
-  Source/Windows/ARM64EC/Module.cpp | 27 +++++++++++++++++++++++++--
-- Source/Windows/Common/Exception.h | 25 ++++++++++++++++++++++---
-- 2 files changed, 47 insertions(+), 5 deletions(-)
-+ 1 file changed, 25 insertions(+), 2 deletions(-)
- 
++---
++ Source/Windows/ARM64EC/Module.cpp | 11 +++++++++++
++ 1 file changed, 11 insertions(+)
++
  diff --git a/Source/Windows/ARM64EC/Module.cpp b/Source/Windows/ARM64EC/Module.cpp
- index 80752f1b8..79b2a7cab 100644
-@@ -82,52 +81,5 @@ index 80752f1b8..79b2a7cab 100644
+-index ff6e5561b..07c70b91d 100644
++index 0cae660b2..01dc2e62d 100644
+ --- a/Source/Windows/ARM64EC/Module.cpp
+ +++ b/Source/Windows/ARM64EC/Module.cpp
+ @@ -351,6 +351,17 @@ bool InitSyscalls() {
+@@ -46,6 +50,3 @@ index ff6e5561b..07c70b91d 100644
+    auto* Nt = RtlImageNtHeader(reinterpret_cast<HMODULE>(Address));
+    if (!Nt || Nt->Signature != IMAGE_NT_SIGNATURE) {
+      return false;
+--- 
+-2.53.0
+-
+diff --git a/patches/fex/0004-Dispatcher-raise-generated-SIGSEGV-with-hlt-on-Windo.patch b/patches/fex/0004-Dispatcher-raise-generated-SIGSEGV-with-hlt-on-Windo.patch
+deleted file mode 100644
+index 8a1468c..0000000
+--- a/patches/fex/0004-Dispatcher-raise-generated-SIGSEGV-with-hlt-on-Windo.patch
++++ /dev/null
+@@ -1,50 +0,0 @@
+-From ecc9e9d656a76be0387d437487cb9e6a9c4a9be5 Mon Sep 17 00:00:00 2001
+-From: Dmage22 <danny.sui.lee@gmail.com>
+-Date: Mon, 21 Sep 2026 08:23:51 -0700
+-Subject: [PATCH 04/14] Dispatcher: raise generated SIGSEGV with hlt on Windows
+-
+-The SIGSEGV trampoline forces a host fault by loading from address zero. The
+-guest exception is then built from SynchronousFaultData alone - HandleGuestException
+-overwrites the host exception code - so the choice of host trap only has to reach
+-the emulator's exception handler.
+-
+-Under Wine it does not always. Once Blizzard's D2R_loader.dll has hooked ntdll it
+-redirects execution into a PAGE_NOACCESS page of the decrypted game (decrypt on
+-demand; the page is expected to fault). FEX compiles the NoExec block, but the
+-resulting null load never reaches ResetToConsistentState: an entry log placed at
+-its first line records 1762 exceptions over the run, including all 794 generated
+-breakpoints, and nothing after the NoExec. No exception frame is set up either,
+-and the thread stalls with the protector waiting for a fault that never comes.
+-
+-A host SIGSEGV goes through virtual_handle_fault before exception setup; SIGILL
+-goes to exception setup directly, which is the route the breakpoints take. Use
+-hlt, as the SIGILL trampoline already does. Other platforms are unchanged.
+----
+- FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp | 9 +++++++++
+- 1 file changed, 9 insertions(+)
+-
+-diff --git a/FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp b/FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp
+-index c903d3ba4..342c28805 100644
+---- a/FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp
+-+++ b/FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp
+-@@ -438,8 +438,17 @@ void Dispatcher::EmitDispatcher() {
+-       PopCalleeSavedRegisters();
+-       ret();
+-     } else {
+-+#ifdef _WIN32
+-+      // The guest-visible fault is built from SynchronousFaultData, not from the host exception, so any trap
+-+      // that reaches the exception handler will do. Use the same one as SIGILL: a host SIGSEGV first goes
+-+      // through Wine's virtual_handle_fault, and after Blizzard's D2R_loader.dll hooks ntdll and redirects
+-+      // execution into a PAGE_NOACCESS page of the decrypted game, that fault never reaches the emulator and
+-+      // the thread stalls. The SIGILL route goes straight to exception setup and does reach it.
+-+      hlt(0);
+-+#else
+-       LoadConstant(ARMEmitter::Size::i64Bit, ARMEmitter::Reg::r1, 0);
+-       ldr(ARMEmitter::XReg::x1, ARMEmitter::Reg::r1);
+-+#endif
+-     }
+-   }
+- 
+--- 
+-2.53.0
+-
+diff --git a/patches/fex/0006-ARM64EC-retry-stale-NoExec-faults-instead-of-raising.patch b/patches/fex/0006-ARM64EC-retry-stale-NoExec-faults-instead-of-raising.patch
+index 5c6edab..f032ec7 100644
+--- a/patches/fex/0006-ARM64EC-retry-stale-NoExec-faults-instead-of-raising.patch
++++ b/patches/fex/0006-ARM64EC-retry-stale-NoExec-faults-instead-of-raising.patch
+@@ -23,8 +23,12 @@ check runs there too and the guest continues from its packed context.
+  Source/Windows/ARM64EC/Module.cpp | 74 +++++++++++++++++++++++++++++++
+  1 file changed, 74 insertions(+)
+ 
++---
++ Source/Windows/ARM64EC/Module.cpp | 74 +++++++++++++++++++++++++++++++
++ 1 file changed, 74 insertions(+)
++
+ diff --git a/Source/Windows/ARM64EC/Module.cpp b/Source/Windows/ARM64EC/Module.cpp
+-index 07c70b91d..8e5dbbf8c 100644
++index 01dc2e62d..d04524618 100644
+ --- a/Source/Windows/ARM64EC/Module.cpp
+ +++ b/Source/Windows/ARM64EC/Module.cpp
+ @@ -678,6 +678,71 @@ static void RethrowGuestException(FEXCore::Core::InternalThreadState* Thread, co
+@@ -99,7 +103,7 @@ index 07c70b91d..8e5dbbf8c 100644
+  [[noreturn]]
+  static void SynchronousExceptionHandler(FEXCore::Context::Context* CTX, FEXCore::Core::CpuStateFrame* Frame) {
+    // Coming in to this function, the guest state is synchronized and the host thread is in a safe location.
+-@@ -689,6 +754,11 @@ static void SynchronousExceptionHandler(FEXCore::Context::Context* CTX, FEXCore:
++@@ -688,6 +753,11 @@ static void SynchronousExceptionHandler(FEXCore::Context::Context* CTX, FEXCore:
+    __asm volatile("mrs %[fpsr], fpsr" : [fpsr] "=r"(FPSR));
+  
+    auto Context = StoreStateToPackedECContext(Thread, static_cast<uint32_t>(FPCR), static_cast<uint32_t>(FPSR));
+@@ -108,10 +112,10 @@ index 07c70b91d..8e5dbbf8c 100644
+ +    ERROR_AND_DIE_FMT("NtContinue returned");
+ +  }
+ +
+-   EXCEPTION_RECORD Record = {};
++   EXCEPTION_RECORD Record = FEX::Windows::ReconstructExceptionRecordFromSynchronousFault(Thread->CurrentFrame->SynchronousFaultData);
+  
+-   switch (Fault.Signal) {
+-@@ -996,6 +1066,10 @@ bool ResetToConsistentStateImpl(const ThreadCPUArea CPUArea, EXCEPTION_RECORD* E
++   RaiseException(Thread, Record, Context);
++@@ -982,6 +1052,10 @@ bool ResetToConsistentStateImpl(const ThreadCPUArea CPUArea, EXCEPTION_RECORD* E
+      return true;
     }
   
-  
--diff --git a/Source/Windows/Common/Exception.h b/Source/Windows/Common/Exception.h
--index 12162233c..97124acf6 100644
----- a/Source/Windows/Common/Exception.h
--+++ b/Source/Windows/Common/Exception.h
--@@ -6,6 +6,7 @@
-- #include <winternl.h>
-- 
-- #include <FEXCore/Utils/LogManager.h>
--+#include <FEXCore/Utils/TypeDefines.h>
-- #include <FEXCore/Debug/InternalThreadState.h>
-- 
-- namespace FEX::Windows {
--@@ -74,12 +75,30 @@ static inline EXCEPTION_RECORD HandleGuestException(FEXCore::Core::CpuStateFrame
--       }
--       break;
--     case FEXCore::X86State::X86_TRAPNO_OF: Dst.ExceptionCode = EXCEPTION_INT_OVERFLOW; return Dst;
---    case FEXCore::X86State::X86_TRAPNO_PF:
---      // A page-fault raised by an explicit break in JIT code is always an execute fault
--+    case FEXCore::X86State::X86_TRAPNO_PF: {
--+      // A page-fault raised by an explicit break in JIT code is always an execute fault.
--+      //
--+      // The reported address has to be the first byte that could not be fetched, which is not always
--+      // the start of the instruction: an instruction sitting at the tail of an executable page and
--+      // running into the next one faults on that next page. Reporting the instruction start instead
--+      // makes decrypt-on-demand protectors spin forever - their handler looks at
--+      // ExceptionInformation[1], sees a page it has already unlocked, decides there is nothing to do,
--+      // resumes, and faults identically. An x86 instruction is at most 15 bytes, so it can only ever
--+      // cross a single page boundary.
--+      uint64_t FaultAddress = Rip;
--+      const uint64_t RipPage = Rip & FEXCore::Utils::FEX_PAGE_MASK;
--+      constexpr ULONG ExecProt = PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
--+      MEMORY_BASIC_INFORMATION Info;
--+      if (VirtualQuery(reinterpret_cast<LPCVOID>(RipPage), &Info, sizeof(Info)) && Info.State == MEM_COMMIT &&
--+          (Info.Protect & ExecProt)) {
--+        FaultAddress = RipPage + FEXCore::Utils::FEX_PAGE_SIZE;
--+      }
--+
--       Dst.NumberParameters = 2;
--       Dst.ExceptionInformation[0] = EXCEPTION_EXECUTE_FAULT;
---      Dst.ExceptionInformation[1] = Rip;
--+      Dst.ExceptionInformation[1] = FaultAddress;
--       return Dst;
--+    }
--     default: LogMan::Msg::EFmt("Unknown SIGSEGV trap: {}", Fault.TrapNo); break;
--     }
--     break;
- -- 
- 2.43.0
+@@ -122,6 +126,3 @@ index 07c70b91d..8e5dbbf8c 100644
+    if (IsEmulatorStackAddress(CPUArea, reinterpret_cast<uint64_t>(__builtin_frame_address(0)))) {
+      Exception::RethrowGuestException(Thread, *Exception, *NativeContext);
+      LogMan::Msg::DFmt("Rethrowing onto guest stack: {:X}", NativeContext->Sp);
+--- 
+-2.53.0
 -
-diff --git a/patches/fex/0005-Windows-set-EXCEPTION_ACCESS_VIOLATION-explicitly-fo.patch b/patches/fex/0005-Windows-set-EXCEPTION_ACCESS_VIOLATION-explicitly-fo.patch
-index 567e5b4..1164ce5 100644
---- a/patches/fex/0005-Windows-set-EXCEPTION_ACCESS_VIOLATION-explicitly-fo.patch
-+++ b/patches/fex/0005-Windows-set-EXCEPTION_ACCESS_VIOLATION-explicitly-fo.patch
-@@ -18,23 +18,19 @@ Blizzard's Eidolon protector expects an access violation on its PAGE_NOACCESS
- decrypt-on-demand page; an illegal instruction there makes it report a crash.
- 
- ---
-- Source/Windows/Common/Exception.h | 3 +++
-- 1 file changed, 3 insertions(+)
-+ Source/Windows/Common/Exception.h | 1 +
-+ 1 file changed, 1 insertion(+)
- 
- diff --git a/Source/Windows/Common/Exception.h b/Source/Windows/Common/Exception.h
- index 97124acf6..6b8528967 100644
- --- a/Source/Windows/Common/Exception.h
- +++ b/Source/Windows/Common/Exception.h
--@@ -94,6 +94,9 @@ static inline EXCEPTION_RECORD HandleGuestException(FEXCore::Core::CpuStateFrame
--         FaultAddress = RipPage + FEXCore::Utils::FEX_PAGE_SIZE;
--       }
-- 
--+      // Set the code explicitly like every other case: the host trap that got us here is not necessarily an
--+      // access violation (on Windows the SIGSEGV trampoline raises it with hlt).
-+@@ -79,4 +79,5 @@ static inline EXCEPTION_RECORD HandleGuestException(FEXCore::Core::CpuStateFrame
- +      Dst.ExceptionCode = EXCEPTION_ACCESS_VIOLATION;
-        Dst.NumberParameters = 2;
-        Dst.ExceptionInformation[0] = EXCEPTION_EXECUTE_FAULT;
--       Dst.ExceptionInformation[1] = FaultAddress;
-+       Dst.ExceptionInformation[1] = Fault.FaultAddress ? Fault.FaultAddress : Rip;
-+       return Dst;
- -- 
- 2.43.0
- 
 diff --git a/patches/fex/0013-ARM64EC-keep-translated-code-on-empty-reads-and-off-.patch b/patches/fex/0013-ARM64EC-keep-translated-code-on-empty-reads-and-off-.patch
-index d360874..af6704e 100644
+index 21cc9bd..823768c 100644
 --- a/patches/fex/0013-ARM64EC-keep-translated-code-on-empty-reads-and-off-.patch
 +++ b/patches/fex/0013-ARM64EC-keep-translated-code-on-empty-reads-and-off-.patch
-@@ -149,13 +149,13 @@ index ef7e33299..230ae5133 100644
-  #include "Interface/Core/Dispatcher/Dispatcher.h"
- @@ -878,6 +879,7 @@ CodeBuffer::CodeBufferAllocation Arm64JITCore::AllocateCodeBufferInSharedCache(s
+@@ -53,6 +53,19 @@ into NotifyMemoryAlloc's new tracked-allocation check (ba800514).
+  9 files changed, 177 insertions(+), 17 deletions(-)
+  create mode 100644 FEXCore/include/FEXCore/Utils/DiagCounters.h
+ 
++---
++ CodeEmitter/CodeEmitter/Buffer.h              | 28 +++++++
++ FEXCore/Source/Interface/Core/Core.cpp        | 10 +++
++ FEXCore/Source/Interface/Core/JIT/JIT.cpp     |  3 +
++ FEXCore/Source/Utils/ArchHelpers/Arm64.cpp    |  3 +-
++ .../include/FEXCore/Utils/AllocatorHooks.h    | 11 +--
++ FEXCore/include/FEXCore/Utils/DiagCounters.h  | 77 +++++++++++++++++++
++ Source/Windows/ARM64EC/Module.cpp             | 23 ++++++
++ Source/Windows/Common/InvalidationTracker.cpp | 37 ++++++---
++ Source/Windows/Common/InvalidationTracker.h   |  2 +
++ 9 files changed, 177 insertions(+), 17 deletions(-)
++ create mode 100644 FEXCore/include/FEXCore/Utils/DiagCounters.h
++
+ diff --git a/CodeEmitter/CodeEmitter/Buffer.h b/CodeEmitter/CodeEmitter/Buffer.h
+ index 602eeb674..752ed3f60 100644
+ --- a/CodeEmitter/CodeEmitter/Buffer.h
+@@ -140,7 +153,7 @@ index 2f4f976f6..32a5767a8 100644
   
-- CPUBackend::CompiledCode Arm64JITCore::CompileCode(uint64_t Entry, uint64_t Size, bool SingleInst, const FEXCore::IR::IRListView* IR,
-+ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size, bool SingleInst, const FEXCore::IR::IRListView* IR,
-                                                     FEXCore::Core::DebugData* DebugData, bool CheckTF) {
- +  FEXCore::Diag::Note(FEXCore::Diag::CompiledBlocks);
--   FEXCORE_PROFILE_SCOPED("Arm64::CompileCode");
-+   FEXCORE_PROFILE_SCOPED("Arm64::EmitJITCode");
+      // This may cause access violations in the thread on Windows as zeroing is not atomic, this is handled by the frontend
+ diff --git a/FEXCore/Source/Interface/Core/JIT/JIT.cpp b/FEXCore/Source/Interface/Core/JIT/JIT.cpp
+-index 435afed5e..54f4819c2 100644
++index fa9c8c880..8dbc09024 100644
+ --- a/FEXCore/Source/Interface/Core/JIT/JIT.cpp
+ +++ b/FEXCore/Source/Interface/Core/JIT/JIT.cpp
+ @@ -11,6 +11,7 @@ desc: Main glue logic of the arm64 splatter backend
+@@ -294,7 +307,7 @@ index 000000000..2bba1783f
+ +}
+ +} // namespace FEXCore::Diag
+ diff --git a/Source/Windows/ARM64EC/Module.cpp b/Source/Windows/ARM64EC/Module.cpp
+-index 9bf3b557e..4cf494eaf 100644
++index 976b1bd15..bd2d229be 100644
+ --- a/Source/Windows/ARM64EC/Module.cpp
+ +++ b/Source/Windows/ARM64EC/Module.cpp
+ @@ -6,6 +6,7 @@ desc: Implements the ARM64EC BT module API using FEXCore
+@@ -313,7 +326,7 @@ index 9bf3b557e..4cf494eaf 100644
+    InvalidationTracker->InvalidateAlignedInterval(FirstPage, LastPage - FirstPage + FEXCore::Utils::FEX_PAGE_SIZE, false);
   
-    const auto PrevNumAllocations = Relocations.size();
--@@ -1200,6 +1202,7 @@ CPUBackend::CompiledCode Arm64JITCore::CompileCode(uint64_t Entry, uint64_t Size
-+@@ -1200,6 +1202,7 @@ CPUBackend::CompiledCode Arm64JITCore::EmitJITCode(uint64_t Entry, uint64_t Size
-  }
-  
-  CPUBackend::CompiledCode Arm64JITCore::LoadCachedCode(std::span<const uint8_t> HostBytes) {
-@@ -318,9 +318,9 @@ index 27319814f..747dd23b4 100644
+    Fault.FaultToTopAndGeneratedException = false;
+-@@ -851,6 +853,7 @@ public:
++@@ -837,6 +839,7 @@ public:
     }
   
- @@ -1053,6 +1056,7 @@ void NotifyMemoryAlloc(void* Address, SIZE_T Size, ULONG Type, ULONG Prot, BOOL
--   } else {
--     // MEM_RESET(_UNDO) ignores the passed permissions
--     if (!Status && !(Type & (MEM_RESET | MEM_RESET_UNDO))) {
-+     // (TYPE & MEM_RESERVE) = No need to track
-+     const bool IsNotReserveWithoutCommit = (Type & (MEM_COMMIT | MEM_RESERVE)) != MEM_RESERVE;
-+     if (WasSuccess && IsNotReset && IsNotReserveWithoutCommit) {
- +      FEXCore::Diag::Note(FEXCore::Diag::MemAlloc, Size);
+    void InvalidateGuestCodeRange(FEXCore::Core::InternalThreadState* Thread, uint64_t Start, uint64_t Length) override {
+@@ -321,7 +334,7 @@ index 9bf3b557e..4cf494eaf 100644
+      InvalidationTracker->InvalidateAlignedInterval(Start, Length, false);
+    }
+  
+-@@ -1267,6 +1270,7 @@ void NotifyMemoryAlloc(void* Address, SIZE_T Size, ULONG Type, ULONG Prot, BOOL
++@@ -1253,6 +1256,7 @@ void NotifyMemoryAlloc(void* Address, SIZE_T Size, ULONG Type, ULONG Prot, BOOL
+      // (TYPE & MEM_RESERVE) = No need to track
+      const bool IsNotReserveWithoutCommit = (Type & (MEM_COMMIT | MEM_RESERVE)) != MEM_RESERVE;
+      if (WasSuccess && IsNotReset && IsNotReserveWithoutCommit) {
+@@ -329,7 +342,7 @@ index 9bf3b557e..4cf494eaf 100644
         InvalidationTracker->HandleMemoryProtectionNotification(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), Prot);
       }
+      ThreadCreationMutex.unlock();
+-@@ -1282,6 +1286,7 @@ void NotifyMemoryFree(void* Address, SIZE_T Size, ULONG FreeType, BOOL After, NT
++@@ -1268,6 +1272,7 @@ void NotifyMemoryFree(void* Address, SIZE_T Size, ULONG FreeType, BOOL After, NT
+      ThreadCreationMutex.lock();
+    } else {
+      if (!Status) {
+@@ -337,7 +350,7 @@ index 9bf3b557e..4cf494eaf 100644
+        InvalidationTracker->InvalidateAlignedInterval(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), true);
+      }
+      ThreadCreationMutex.unlock();
+-@@ -1297,6 +1302,7 @@ void NotifyMemoryProtect(void* Address, SIZE_T Size, ULONG NewProt, BOOL After,
++@@ -1283,6 +1288,7 @@ void NotifyMemoryProtect(void* Address, SIZE_T Size, ULONG NewProt, BOOL After,
+      ThreadCreationMutex.lock();
+    } else {
+      if (!Status) {
+@@ -345,7 +358,7 @@ index 9bf3b557e..4cf494eaf 100644
+        InvalidationTracker->HandleMemoryProtectionNotification(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), NewProt);
+      }
+      ThreadCreationMutex.unlock();
+-@@ -1324,6 +1330,7 @@ NTSTATUS NotifyMapViewOfSection(void* Unk1, void* Address, void* Unk2, SIZE_T Si
++@@ -1310,6 +1316,7 @@ NTSTATUS NotifyMapViewOfSection(void* Unk1, void* Address, void* Unk2, SIZE_T Si
+      const uint64_t GuestSize = static_cast<uint64_t>(Size);
+  
+      if (!HandleImageMap(GuestAddress) && IsLikelyMapViewNotification(GuestAddress, GuestSize, Prot)) {
+@@ -353,7 +366,7 @@ index 9bf3b557e..4cf494eaf 100644
+        InvalidationTracker->HandleMemoryProtectionNotification(GuestAddress, GuestSize, Prot);
+      }
+    }
+-@@ -1340,6 +1347,7 @@ void NotifyUnmapViewOfSection(void* Address, BOOL After, NTSTATUS Status) {
++@@ -1326,6 +1333,7 @@ void NotifyUnmapViewOfSection(void* Address, BOOL After, NTSTATUS Status) {
+    if (!After) {
+      ThreadCreationMutex.lock();
+      auto [Start, Size] = InvalidationTracker->InvalidateContainingSection(reinterpret_cast<uint64_t>(Address), true);
+@@ -361,15 +374,15 @@ index 9bf3b557e..4cf494eaf 100644
+      if (Size) {
+        HandleImageUnmap(Start, Size);
+      }
+-@@ -1354,6 +1362,7 @@ void FlushInstructionCacheHeavy(const void* Address, SIZE_T Size) {
++@@ -1340,6 +1348,7 @@ void FlushInstructionCacheHeavy(const void* Address, SIZE_T Size) {
+    }
+  
+    std::scoped_lock Lock(ThreadCreationMutex);
+-+  FEXCore::Diag::Note(FEXCore::Diag::FlushICHeavy, Size);
+++  FEXCore::Diag::Note(FEXCore::Diag::Dirty, Size);
+    InvalidationTracker->InvalidateAlignedInterval(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), false);
+  }
+  
+-@@ -1363,6 +1372,7 @@ void BTCpu64FlushInstructionCache(const void* Address, SIZE_T Size) {
++@@ -1349,6 +1358,7 @@ void BTCpu64FlushInstructionCache(const void* Address, SIZE_T Size) {
+    }
+  
+    std::scoped_lock Lock(ThreadCreationMutex);
+@@ -377,15 +390,15 @@ index 9bf3b557e..4cf494eaf 100644
+    InvalidationTracker->InvalidateAlignedInterval(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), false);
+  }
+  
+-@@ -1372,6 +1382,7 @@ void BTCpu64NotifyMemoryDirty(void* Address, SIZE_T Size) {
++@@ -1358,6 +1368,7 @@ void BTCpu64NotifyMemoryDirty(void* Address, SIZE_T Size) {
+    }
+  
+    std::scoped_lock Lock(ThreadCreationMutex);
+-+  FEXCore::Diag::Note(FEXCore::Diag::Dirty, Size);
+++  FEXCore::Diag::Note(FEXCore::Diag::FlushICHeavy, Size);
+    InvalidationTracker->InvalidateAlignedInterval(reinterpret_cast<uint64_t>(Address), static_cast<uint64_t>(Size), false);
+  }
+  
+-@@ -1422,8 +1433,20 @@ void BTCpu64NotifyReadFile(HANDLE Handle, void* Address, SIZE_T Size, BOOL After
++@@ -1408,8 +1419,20 @@ void BTCpu64NotifyReadFile(HANDLE Handle, void* Address, SIZE_T Size, BOOL After
+      return;
+    }
+  
+@@ -503,6 +516,3 @@ index d2a80bcaa..b814fe7e0 100644
+    void ReprotectRWXIntervals(uint64_t Address, uint64_t Size);
+    bool HandleRWXAccessViolation(FEXCore::Core::InternalThreadState* Thread, uint64_t HostPC, uint64_t FaultAddress);
+  
+--- 
+-2.53.0
+-
 diff --git a/patches/fex/0090-ARM64EC-guard-the-fault-free-stale-NoExec-retry-and-.patch b/patches/fex/0090-ARM64EC-guard-the-fault-free-stale-NoExec-retry-and-.patch
 new file mode 100644
-index 0000000..4214853
+index 0000000..70cdfd1
 --- /dev/null
 +++ b/patches/fex/0090-ARM64EC-guard-the-fault-free-stale-NoExec-retry-and-.patch
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,84 @@
 +From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 +From: maxjivi05 <maxjividen@gmail.com>
-+Date: Sat, 21 Nov 2026 13:45:00 -0500
-+Subject: [PATCH] ARM64EC: guard the fault-free stale NoExec retry and keep the
-+ next-page fetch fault
++Date: Mon, 30 Nov 2026 00:17:41 -0500
++Subject: [PATCH 14/14] ARM64EC: guard the fault-free stale NoExec retry and
++ keep the next-page fetch fault
 +
 +Upstream main reaches SynchronousExceptionHandler from the fault-free
 +synchronous fault stub with a plain branch, so InSyscallCallback is clear.
@@ -160,11 +296,15 @@ index 0000000..4214853
 +
 +Ported from Dmage22's FEX-D2 (2d8b53d39, ba05439d6).
 +---
++ Source/Windows/ARM64EC/Module.cpp |  7 ++++++-
++ Source/Windows/Common/Exception.h | 15 +++++++++++++--
++ 2 files changed, 19 insertions(+), 3 deletions(-)
++
 +diff --git a/Source/Windows/ARM64EC/Module.cpp b/Source/Windows/ARM64EC/Module.cpp
-+index 4cf494e..e9accd7 100644
++index bd2d229be..9d9fa4e0b 100644
 +--- a/Source/Windows/ARM64EC/Module.cpp
 ++++ b/Source/Windows/ARM64EC/Module.cpp
-+@@ -762,7 +762,12 @@ static void SynchronousExceptionHandler(FEXCore::Context::Context* CTX, FEXCore:
++@@ -761,7 +761,12 @@ static void SynchronousExceptionHandler(FEXCore::Context::Context* CTX, FEXCore:
 +   __asm volatile("mrs %[fpsr], fpsr" : [fpsr] "=r"(FPSR));
 + 
 +   auto Context = StoreStateToPackedECContext(Thread, static_cast<uint32_t>(FPCR), static_cast<uint32_t>(FPSR));
@@ -179,7 +319,7 @@ index 0000000..4214853
 +     ERROR_AND_DIE_FMT("NtContinue returned");
 +   }
 +diff --git a/Source/Windows/Common/Exception.h b/Source/Windows/Common/Exception.h
-+index 81fd202..b4c79f9 100644
++index 7d50fc8b7..157bf4752 100644
 +--- a/Source/Windows/Common/Exception.h
 ++++ b/Source/Windows/Common/Exception.h
 +@@ -6,6 +6,7 @@
@@ -190,7 +330,7 @@ index 0000000..4214853
 + #include <FEXCore/Debug/InternalThreadState.h>
 + 
 + namespace FEX::Windows {
-+@@ -74,13 +75,23 @@ static inline EXCEPTION_RECORD HandleGuestException(FEXCore::Core::CpuStateFrame
++@@ -96,15 +97,25 @@ static inline EXCEPTION_RECORD HandleGuestException(FEXCore::Core::CpuStateFrame
 +       }
 +       break;
 +     case FEXCore::X86State::X86_TRAPNO_OF: Dst.ExceptionCode = EXCEPTION_INT_OVERFLOW; return Dst;
@@ -206,6 +346,8 @@ index 0000000..4214853
 ++        FaultAddress = RipPage + FEXCore::Utils::FEX_PAGE_SIZE;
 ++      }
 ++
++       // Set the code explicitly like every other case: the host trap that got us here is not necessarily an
++       // access violation (on Windows the SIGSEGV trampoline raises it with hlt).
 +       Dst.ExceptionCode = EXCEPTION_ACCESS_VIOLATION;
 +       Dst.NumberParameters = 2;
 +       Dst.ExceptionInformation[0] = EXCEPTION_EXECUTE_FAULT;
@@ -216,6 +358,3 @@ index 0000000..4214853
 +     default: LogMan::Msg::EFmt("Unknown SIGSEGV trap: {}", Fault.TrapNo); break;
 +     }
 +     break;
-+-- 
-+2.43.0
-+
