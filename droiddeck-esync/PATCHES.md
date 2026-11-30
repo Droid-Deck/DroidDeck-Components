@@ -129,7 +129,7 @@ and manual runs elsewhere only build.
    wine source is checked out at the tag (GE also runs its `protonprep-valve-staging.sh`, and CachyOS applies its own `patches/wine` like its Makefile does),
    `build-pack.sh` builds a control and a patched pair inside the SDK image named by the
    source's own `Makefile.in` (arm64-llvm), at the flavor's `build_dir` in `flavors.json` (the
-   path the release itself was built at, which ends up in the binaries), and `make_pack.py` makes
+   path the release itself was built at, which ends up in the binaries), with wine's source named the way the stock `ntdll.so` names it (`../src-wine/...` when the release was built through ccache, which rewrites absolute paths to relative ones, else the absolute path the prefix map strips), and `make_pack.py` makes
    the pack with the guest's own `droiddeck-esync` script, checked out from `main` of
    `Droid-Deck/DroidDeck`, so a pack records the hashes and version token exactly as the device
    measures them. Patches apply with `--fuzz=0`: a hunk whose context moved fails the build instead of

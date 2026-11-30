@@ -149,8 +149,15 @@ jobs:
             exit 1
           fi
           echo "Stock $line"
+          if grep -qaF '../src-wine/dlls/ntdll/unix/' "$dir/files/lib/wine/aarch64-unix/ntdll.so"; then
+            src_paths=relative
+          else
+            src_paths=absolute
+          fi
+          echo "Stock source paths: $src_paths"
           {
             echo "STOCK_DIR=$dir"
+            echo "SRC_PATHS=$src_paths"
             echo "VERSION_LINE=$line"
           } >> "$GITHUB_ENV"
 
@@ -260,7 +267,7 @@ jobs:
             docker run --rm \
               -v "$work:$BUILD_DIR" -v "$out:/out" -v "$PWD/droiddeck-esync/build-pack.sh:/build-pack.sh:ro" \
               -w "$BUILD_DIR" -e HOME=/tmp -e LANG=C.UTF-8 -e JOBS="$(nproc)" \
-              -e SOURCE_DATE_EPOCH -e SYNC_PROFILE="$PROFILE" \
+              -e SOURCE_DATE_EPOCH -e SYNC_PROFILE="$PROFILE" -e SRC_PATHS \
               "$SDK_IMAGE" /bin/bash /build-pack.sh build "$BUILD_DIR" /out
           done
           sudo chown -R "$(id -u):$(id -g)" build
