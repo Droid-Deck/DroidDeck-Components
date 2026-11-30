@@ -311,6 +311,8 @@ jobs:
           path: |
             prep.log
             build/work-*/*.log
+            build/control/**/aarch64-unix/ntdll.so
+            build/control/**/wineserver
             smoke/*.log
           if-no-files-found: ignore
 
