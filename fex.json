@@ -3,12 +3,12 @@
   "category": "fex",
   "release": "fex",
   "name": "FEX for the x86-64 Steam client",
-  "version": "2611-r18",
+  "version": "2612-r19",
   "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex/fex.tzst",
-  "sha256": "09bda20d3688a8cd53f2cdc299ba69432aa4beeef563d4a5ddc6f455e9a9c476",
-  "size": 4191671,
-  "file_size": 4191671,
-  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck affb0da37fa73bac99063e590d9eb630d6dc2d98 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
-  "fex": "FEX-2611.1",
-  "source": "affb0da37fa73bac99063e590d9eb630d6dc2d98"
+  "sha256": "fb5bcb9b7978b7a8a29562f22c8538c7b2fff3914940b0c530a8eef620cb213c",
+  "size": 4258244,
+  "file_size": 4258244,
+  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 2d25fb91c524e6717e5103e7d944b0493c7f3f45 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
+  "fex": "FEX-2612",
+  "source": "2d25fb91c524e6717e5103e7d944b0493c7f3f45"
 }
