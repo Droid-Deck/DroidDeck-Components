@@ -36,6 +36,8 @@ concurrency:
 env:
   LLVM_MINGW_TAG: '20251104'
   GPLASYNC_PATCH_URL: https://raw.githubusercontent.com/The412Banner/Nightlies/main/patches/dxvk-gplasync-master.patch
+  DDP_DXVK_PATCHES_REF: 9371cbaa94d0b034c5a998f9d7620e43fc5be2f1
+  DDP_DXVK_PATCHES: dxvk-keyed-mutex-without-fence.patch d3d11-keyed-mutex-release-flushes-pending-work.patch
 
 jobs:
   plan:
@@ -133,6 +135,9 @@ jobs:
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
 
+      - name: Apply DroidDeck-Proton's DXVK keyed mutex patches
+        run: bash tools/linux-nightly/ddp-patches.sh "$DDP_DXVK_PATCHES_REF" patches/dxvk dxvk - $DDP_DXVK_PATCHES
+
       - name: Apply the gplasync patch
         id: patch
         if: ${{ matrix.flavor == 'gplasync' }}
@@ -170,10 +175,10 @@ jobs:
           since=$([ "$distance" -eq 0 ] && echo "$tag" || echo "$distance commits past $tag")
           if [ "$ID" = dxvk ]; then
             name="DD-dxvk-$version-nightly.wcp"; vname="DD-$version-nightly"
-            desc="DXVK master, $since (${COMMIT:0:8}). Upstream: Philip Rebohle."
+            desc="DXVK master, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle."
           else
             name="DD-dxvk-gplasync-$version-nightly.wcp"; vname="DD-$version-gplasync-nightly"
-            desc="DXVK master + gplasync, $since (${COMMIT:0:8}). Upstream: Philip Rebohle, gplasync: Ph42oN."
+            desc="DXVK master + gplasync, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle, gplasync: Ph42oN."
           fi
           bash tools/linux-nightly/pack.sh "$ID" stage out "$name" "$vname" "$desc" "$COMMIT" "$tag" "$distance" \
             "$(git -C dxvk log -1 --format=%s)"
@@ -270,6 +275,9 @@ jobs:
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
 
+      - name: Apply DroidDeck-Proton's DXVK keyed mutex patches
+        run: bash tools/linux-nightly/ddp-patches.sh "$DDP_DXVK_PATCHES_REF" patches/dxvk dxvk - $DDP_DXVK_PATCHES
+
       - name: Build
         run: |
           set -euo pipefail
@@ -332,7 +340,7 @@ jobs:
           bash tools/linux-nightly/require-arm64x.sh stage/system32/*.dll
           since=$([ "$distance" -eq 0 ] && echo "$tag" || echo "$distance commits past $tag")
           bash tools/linux-nightly/pack.sh dxvk-arm64ec stage out "DD-dxvk-arm64ec-$version-nightly.wcp" "DD-$version-arm64ec-nightly" \
-            "DXVK master ARM64X, $since (${COMMIT:0:8}). Upstream: Philip Rebohle." \
+            "DXVK master ARM64X, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle." \
             "$COMMIT" "$tag" "$distance" "$(git -C dxvk log -1 --format=%s)"
 
       - name: ccache stats
@@ -598,17 +606,7 @@ jobs:
       - name: Apply DroidDeck-Proton's FEX patches
         run: |
           set -euo pipefail
-          git init -q ddp
-          git -C ddp remote add origin https://github.com/Droid-Deck/DroidDeck-Proton.git
-          git -C ddp sparse-checkout set patches/fex
-          git -C ddp fetch -q --depth 1 --filter=blob:none origin "$DDP_FEX_PATCHES_REF"
-          git -C ddp checkout -q --detach FETCH_HEAD
-          git -C ddp apply "$GITHUB_WORKSPACE/tools/linux-nightly/fex-patches.patch"
-          ls ddp/patches/fex/*.patch >/dev/null
-          for p in ddp/patches/fex/*.patch; do
-            echo "FEX patch: $(basename "$p")"
-            patch -d source -Np1 --forward < "$p"
-          done
+          bash tools/linux-nightly/ddp-patches.sh "$DDP_FEX_PATCHES_REF" patches/fex source "$GITHUB_WORKSPACE/tools/linux-nightly/fex-patches.patch"
           patch_hash=$(sha256sum tools/linux-nightly/fex-patches.patch | cut -c1-9)
           echo "DDP_FEX_PATCHES=$(git -C ddp rev-parse --short=9 HEAD)+$patch_hash" >> "$GITHUB_ENV"
 
