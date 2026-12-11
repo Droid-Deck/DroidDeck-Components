@@ -19,21 +19,28 @@ on:
         required: true
         default: 'main'
       fex:
-        description: 'FEX release tag to build, e.g. FEX-2611.1; empty builds the latest FEX release'
+        description: 'FEX release tag to build, e.g. FEX-2611.1; empty builds the release in tools/fex/patches/release, or the latest FEX release without one'
         required: false
         default: ''
+      publish:
+        description: 'Publish fex.tzst to the fex release and record it in fex.json; off keeps both builds as run artifacts only'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+
+env:
+  LLVM_MINGW_TAG: '20251104'
 
 concurrency:
   group: build-fex
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       commit: ${{ steps.source.outputs.commit }}
       fex: ${{ steps.source.outputs.fex }}
@@ -50,13 +57,26 @@ jobs:
           FEX: ${{ inputs.fex }}
         run: |
           set -euo pipefail
+          [ -n "$FEX" ] || FEX=$(cat tools/fex/patches/release 2>/dev/null || true)
           [ -n "$FEX" ] || FEX=$(gh api repos/FEX-Emu/FEX/releases/latest --jq .tag_name)
           echo "$FEX" | grep -Eqx 'FEX-[0-9]{4}(\.[0-9]+)?' || { echo "::error::not a FEX release tag: $FEX"; exit 1; }
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "fex=$FEX" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: source
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: tools/fex
       - name: Build in Arch Linux ARM
         env:
-          FEX: ${{ steps.source.outputs.fex }}
+          FEX: ${{ needs.source.outputs.fex }}
         run: |
           set -euo pipefail
           docker run --rm -e FEX_THUNKS=1 -e FEX_VERSION="$FEX" -v "$PWD:/work" -w /work menci/archlinuxarm:base-devel bash tools/fex/build-in-arch.sh
@@ -69,9 +89,68 @@ jobs:
             fex-needed.txt
             fex-files.txt
 
+  windows:
+    needs: source
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      FEX: ${{ needs.source.outputs.fex }}
+      COMMIT: ${{ needs.source.outputs.commit }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: tools/fex
+          path: dd
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl xz-utils jq git zip file \
+            build-essential python3 pkg-config cmake zstd ninja-build wget \
+            g++-aarch64-linux-gnu binutils-aarch64-linux-gnu ccache
+      - name: Cache LLVM-MinGW
+        uses: actions/cache@v4
+        with:
+          path: ~/llvm-mingw
+          key: llvm-mingw-${{ env.LLVM_MINGW_TAG }}-ubuntu22
+      - name: Setup LLVM-MinGW
+        run: |
+          if [ ! -x ~/llvm-mingw/bin/clang ]; then
+            wget -q "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_TAG/llvm-mingw-$LLVM_MINGW_TAG-ucrt-ubuntu-22.04-x86_64.tar.xz" -O llvm.tar.xz
+            mkdir -p ~/llvm-mingw && tar -C ~/llvm-mingw --strip-components=1 -xJf llvm.tar.xz
+          fi
+          sudo ln -sfn ~/llvm-mingw /opt/llvm-mingw
+          echo "/opt/llvm-mingw/bin" >> "$GITHUB_PATH"
+      - name: Clone FEX
+        run: git clone -q --depth 1 --branch "$FEX" --recurse-submodules --shallow-submodules https://github.com/FEX-Emu/FEX.git source
+      - name: Apply tools/fex/patches
+        run: bash dd/tools/fex/patches/apply.sh source "$FEX"
+      - name: Build the DLLs (arm64ec + wow64) and the unixlibs (aarch64 glibc)
+        run: bash tools/linux-nightly/fex-windows.sh source
+      - name: Package
+        run: |
+          set -euo pipefail
+          version=${VERSION:-${FEX#FEX-}-${COMMIT:0:9}}
+          bash tools/linux-nightly/pack.sh fex stage out "DD-FEXCore-$version.wcp" "DD-$version" \
+            "$FEX with tools/fex/patches of Droid-Deck/DroidDeck ${COMMIT:0:9}: 2 DLLs + 2 glibc unixlibs, the same series as fex.tzst. Upstream: FEX-Emu." \
+            "$COMMIT" "$FEX" 0 "$(git -C source log -1 --format=%s)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fex-windows
+          path: out/
+          if-no-files-found: error
+
   # Only this job can write: the build above runs third-party images and toolchains with a read-only token.
   publish:
-    needs: build
+    needs: [source, build]
+    if: ${{ inputs.publish }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -86,8 +165,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
-          COMMIT: ${{ needs.build.outputs.commit }}
-          FEX: ${{ needs.build.outputs.fex }}
+          COMMIT: ${{ needs.source.outputs.commit }}
+          FEX: ${{ needs.source.outputs.fex }}
         run: |
           set -euo pipefail
           [ -n "$VERSION" ] || VERSION=$(python3 tools/fex/plan.py next-version fex.json "$FEX")
