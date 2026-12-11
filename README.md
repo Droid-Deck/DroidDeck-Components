@@ -73,6 +73,27 @@ all on one release that is kept up to date.
   build fails and the previous file stays.
   Only `main` publishes. Helpers in `tools/linux-nightly/`.
 
+## DXVK 2.7.1 ARM64X
+
+[Build DXVK 2.7.1 ARM64X](.github/workflows/dxvk-2.7.1-arm64x.yml) produces a manual-import
+`DXVK-Linux` WCP and checksum as workflow artifacts. It uses a pinned DXVK 2.7.1 tree and keeps
+both the native ARM64 and ARM64EC views so Windows ARM64 games can use it on a Vulkan driver
+that meets DXVK 2.7.1's requirements. The workflow does not publish to `linux-nightly` or
+change which package DroidDeck selects.
+
+For a local build on Linux x86-64 with Git, curl, pkg-config, jq, GNU tar, xz and zstd installed:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install meson==1.12.1 ninja==1.13.2
+PATH="$PWD/.venv/bin:$PATH" tools/dxvk-2.7.1/build.sh out
+```
+
+The build script checks the pinned toolchain, shader compiler and i386 donor archive hashes.
+It applies two LLVM 23 compilation fixes to DXVK 2.7.1, builds the ARM64X DLLs, checks their
+architecture and packages them with the unmodified i386 DLLs from [The412Banner/Nightlies](https://github.com/The412Banner/Nightlies).
+The WCP includes the source attribution, license notices, manifest and DLL checksums.
+
 ## License
 
 GPL-3.0, the same as DroidDeck. See [LICENSE](LICENSE). The patch series modifies Wine, which is
