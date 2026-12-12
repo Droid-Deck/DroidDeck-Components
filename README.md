@@ -73,6 +73,15 @@ all on one release that is kept up to date.
   build fails and the previous file stays.
   Only `main` publishes. Helpers in `tools/linux-nightly/`.
 
+## Mali Xwayland runtime
+
+The `Build Mali Xwayland runtime` workflow cross-compiles Mesa Zink/GBM and Xwayland for the
+arm64 Ubuntu guest. The four text inputs under `tools/mali-xwayland` and `tools/linuxfs/desktop`
+in DroidDeck come from the commit in `tools/mali-xwayland/app-revision`. PRs build and check the
+component. Dispatch the workflow from `main` with a new `mali-xwayland-rN` tag to publish the
+APK asset archive, its SHA-256 and per-file hashes. The archive carries the matching notices and
+downstream source changes. Pin the release digest and size in DroidDeck after publication.
+
 ## License
 
 GPL-3.0, the same as DroidDeck. See [LICENSE](LICENSE). The patch series modifies Wine, which is
