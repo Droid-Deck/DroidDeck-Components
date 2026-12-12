@@ -89,8 +89,11 @@ release here, produced by a workflow in `.github/workflows/`:
 `mirror-release.yml` brings an existing release in with every
 asset checked against the catalog (and leaves `SHA256SUMS` + `MIRROR.md` naming the run),
 `mirror-upstream.yml` does the same for a file its upstream publishes outside GitHub,
-`build-fex.yml` builds FEX from DroidDeck's `tools/fex` and replaces it on the single `fex` release before
-recording the new version, FEX release and source commit in `fex.json`, and `watch-fex.yml` starts it every
+`build-fex.yml` builds Linux FEX and the matching Windows DLLs (`DD-FEXCore-<series>.wcp`, series
+`<FEX release>-<short source commit>`) from DroidDeck's `tools/fex`, keeps both on their own `fex-<version>`
+release, replaces `fex.tzst` on the moving `fex` release that older app versions read, and records the new
+version, FEX release, source commit and series in `fex.json` (its `builds` list holds every build, newest
+first, with both files' url and sha256), and `watch-fex.yml` starts it every
 six hours when FEX has a newer release or `tools/fex` changed on DroidDeck's `main`,
 `component-snapshots.yml` records what a Windows component's installer leaves behind,
 `build-vr.yml` builds the VR module (above),
