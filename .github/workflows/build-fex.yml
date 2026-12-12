@@ -194,15 +194,21 @@ jobs:
           else
             echo "::warning::no Windows build of series $SERIES; fex-$VERSION carries Linux FEX only"
           fi
-          if gh release view "fex-$VERSION" >/dev/null 2>&1; then
-            echo "::error::release fex-$VERSION already exists; a new build takes a new version"
-            exit 1
-          fi
           assets=(out/fex.tzst)
           [ "${#windows[@]}" -eq 0 ] || assets+=("win/$wcp")
-          gh release create "fex-$VERSION" "${assets[@]}" --latest=false --prerelease=false --target "$GITHUB_SHA" \
-            --title "FEX $VERSION ($FEX, series $SERIES)" \
-            --notes "FEX $VERSION ($FEX): tools/fex of Droid-Deck/DroidDeck $COMMIT, series $SERIES, built by $run. fex.tzst runs x86-64 Linux programs; ${windows[0]:-no Windows build} holds the Windows DLLs of the same series. Kept as is; fex.json lists every build."
+          title="FEX $VERSION ($FEX, series $SERIES)"
+          notes="FEX $VERSION ($FEX): tools/fex of Droid-Deck/DroidDeck $COMMIT, series $SERIES, built by $run. fex.tzst runs x86-64 Linux programs; ${windows[0]:-no Windows build} holds the Windows DLLs of the same series. Kept as is; fex.json lists every build."
+          if gh release view "fex-$VERSION" >/dev/null 2>&1; then
+            echo "::warning::fex-$VERSION exists but fex.json does not record it; replacing its assets"
+            for old in $(gh release view "fex-$VERSION" --json assets --jq '.assets[].name'); do
+              gh release delete-asset "fex-$VERSION" "$old" --yes
+            done
+            gh release upload "fex-$VERSION" "${assets[@]}" --clobber
+            gh release edit "fex-$VERSION" --latest=false --prerelease=false --title "$title" --notes "$notes"
+          else
+            gh release create "fex-$VERSION" "${assets[@]}" --latest=false --prerelease=false --target "$GITHUB_SHA" \
+              --title "$title" --notes "$notes"
+          fi
           for f in "${assets[@]}"; do
             want=$(sha256sum "$f" | cut -d' ' -f1)
             got=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/fex-$VERSION" --jq ".assets[] | select(.name == \"$(basename "$f")\") | .digest")
