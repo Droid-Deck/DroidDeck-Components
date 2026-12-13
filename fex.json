@@ -3,12 +3,33 @@
   "category": "fex",
   "release": "fex",
   "name": "FEX for the x86-64 Steam client",
-  "version": "2612-r22",
+  "version": "2612-r23",
   "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex/fex.tzst",
-  "sha256": "cbb194a4c37def45e3f589bc75173922e2eec1c367498b0a6b128260617eaab0",
-  "size": 4366698,
-  "file_size": 4366698,
-  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 675335337d04edf5a1bb751ca3b518e42d122f70 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
+  "sha256": "1fa258d481c984bf480973ef60a61f6810876b9a6fabeb179965f5e9baad5f3d",
+  "size": 4365689,
+  "file_size": 4365689,
+  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 330ef86f108119328d8f7250958f3098984717ec by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
   "fex": "FEX-2612.1",
-  "source": "675335337d04edf5a1bb751ca3b518e42d122f70"
+  "source": "330ef86f108119328d8f7250958f3098984717ec",
+  "series": "2612.1-330ef86f1",
+  "builds": [
+    {
+      "version": "2612-r23",
+      "release": "fex-2612-r23",
+      "fex": "FEX-2612.1",
+      "source": "330ef86f108119328d8f7250958f3098984717ec",
+      "series": "2612.1-330ef86f1",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r23/fex.tzst",
+        "sha256": "1fa258d481c984bf480973ef60a61f6810876b9a6fabeb179965f5e9baad5f3d",
+        "size": 4365689
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-330ef86f1.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r23/DD-FEXCore-2612.1-330ef86f1.wcp",
+        "sha256": "a1dea3d6abfd22c234fb82f308dc3cf4e30cfe5518a833eb798f2e07371c5e89",
+        "size": 1311492
+      }
+    }
+  ]
 }
