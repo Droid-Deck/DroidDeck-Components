@@ -1,6 +1,6 @@
 name: Linux components nightly
 
-# Builds the latest upstream DXVK, VKD3D-Proton and FEX for DroidDeck's Linux Steam client, whose
+# Builds DXVK, VKD3D-Proton and FEX for DroidDeck's Linux Steam client, whose
 # games run on glibc Protons, and keeps them on ONE release, linux-nightly: a rebuilt package
 # replaces its previous file there and the release notes are rewritten. watch-linux-nightly.yml
 # starts it with only the components whose upstream moved.
@@ -11,10 +11,12 @@ name: Linux components nightly
 # profile type DXVK-Linux / VKD3D-Linux / FEXCore-Linux. FEX's unixlibs are built against glibc
 # (the Nightlies ones are bionic, for Android), as in its fexcore-linux-stable workflow.
 #
-# Names: DD-<package>-<version>-nightly.wcp, where version is the last upstream tag ("3.1.1") or the
-# commits past it ("3.1.1+151"). versionName follows the stable -Linux packages of Nightlies
+# DXVK and VKD3D-Proton are the upstream release in Droid-Deck/DroidDeck's tools/dxvk/patches and
+# tools/vkd3d-proton/patches with that patch series applied; their version is the release plus a build
+# number that only grows ("3.2.1+9"). FEX is upstream main; its version is the last upstream tag or the
+# commits past it ("2610+54"). Names: DD-<package>-<version>-nightly.wcp. versionName follows the stable -Linux packages of Nightlies
 # (version, flavor, suffix): DD-3.1.1+151-nightly, DD-3.1.1+151-arm64ec-nightly, DD-2610+54-nightly.
-# If the gplasync patch no longer applies or builds on DXVK master, the previous gplasync file stays.
+# If the gplasync patch no longer applies or builds on the pinned DXVK, the previous gplasync file stays.
 #
 # Only runs on main publish. Runs on other branches build, then show the notes they would publish.
 
@@ -25,6 +27,10 @@ on:
         description: 'Components to build, space separated: dxvk vkd3d fex'
         required: true
         default: 'dxvk vkd3d fex'
+      ref:
+        description: 'Droid-Deck/DroidDeck branch, tag or commit whose DXVK and VKD3D-Proton patch series are built'
+        required: true
+        default: 'main'
 
 permissions:
   contents: read
@@ -36,8 +42,6 @@ concurrency:
 env:
   LLVM_MINGW_TAG: '20251104'
   GPLASYNC_PATCH_URL: https://raw.githubusercontent.com/The412Banner/Nightlies/main/patches/dxvk-gplasync-master.patch
-  DDP_DXVK_PATCHES_REF: 9371cbaa94d0b034c5a998f9d7620e43fc5be2f1
-  DDP_DXVK_PATCHES: dxvk-keyed-mutex-without-fence.patch d3d11-keyed-mutex-release-flushes-pending-work.patch
 
 jobs:
   plan:
@@ -49,27 +53,54 @@ jobs:
       dxvk: ${{ steps.plan.outputs.dxvk }}
       vkd3d: ${{ steps.plan.outputs.vkd3d }}
       fex: ${{ steps.plan.outputs.fex }}
+      dd: ${{ steps.plan.outputs.dd }}
+      series: ${{ steps.plan.outputs.series }}
+      dxvk_tag: ${{ steps.plan.outputs.dxvk_tag }}
+      dxvk_build: ${{ steps.plan.outputs.dxvk_build }}
+      vkd3d_tag: ${{ steps.plan.outputs.vkd3d_tag }}
+      vkd3d_build: ${{ steps.plan.outputs.vkd3d_build }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ inputs.ref }}
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk/patches
+            tools/vkd3d-proton/patches
       - id: plan
         env:
           COMPONENTS: ${{ inputs.components }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          plan='{}'
+          gh release download linux-nightly -R "$REPO" -p state.json -O state.json 2>/dev/null || echo '{}' > state.json
+          echo "dd=$(git -C dd rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          plan='{}' series='{}'
           for c in $COMPONENTS; do
             case "$c" in
-              dxvk)  url=https://github.com/doitsujin/dxvk ;;
-              vkd3d) url=https://github.com/HansKristian-Work/vkd3d-proton ;;
-              fex)   url=https://github.com/FEX-Emu/FEX ;;
+              dxvk|vkd3d)
+                read -r tag sha tree build < <(bash tools/linux-nightly/series.sh "$c" dd state.json)
+                echo "${c}_tag=$tag" >> "$GITHUB_OUTPUT"
+                echo "${c}_build=$build" >> "$GITHUB_OUTPUT"
+                series=$(jq -c --arg c "$c" --arg t "$tree" '. + {($c): $t}' <<<"$series")
+                echo "$c: $tag ($sha), series $tree, build $build" ;;
+              fex)
+                sha=$(git ls-remote https://github.com/FEX-Emu/FEX HEAD | cut -f1)
+                [ -n "$sha" ] || { echo "::error::could not read FEX HEAD"; exit 1; }
+                echo "fex: $sha" ;;
               *) echo "::error::unknown component $c"; exit 1 ;;
             esac
-            sha=$(git ls-remote "$url" HEAD | cut -f1)
-            [ -n "$sha" ] || { echo "::error::could not read $url HEAD"; exit 1; }
             echo "$c=$sha" >> "$GITHUB_OUTPUT"
             plan=$(jq -c --arg c "$c" --arg s "$sha" '. + {($c): $s}' <<<"$plan")
-            echo "$c: $sha"
           done
           echo "plan=$plan" >> "$GITHUB_OUTPUT"
+          echo "series=$series" >> "$GITHUB_OUTPUT"
 
   dxvk:
     needs: plan
@@ -83,6 +114,9 @@ jobs:
         flavor: [plain, gplasync]
     env:
       COMMIT: ${{ needs.plan.outputs.dxvk }}
+      TAG: ${{ needs.plan.outputs.dxvk_tag }}
+      BUILD: ${{ needs.plan.outputs.dxvk_build }}
+      DD: ${{ needs.plan.outputs.dd }}
       ID: ${{ matrix.flavor == 'plain' && 'dxvk' || 'dxvk-gplasync' }}
     steps:
       - uses: actions/checkout@v4
@@ -132,11 +166,22 @@ jobs:
             ln -sf "$(which ccache)" ~/ccache-bin/$c
           done
           echo "$HOME/ccache-bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ needs.plan.outputs.dd }}
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk/patches
+            tools/vkd3d-proton/patches
+            tools/components/apply-series.sh
+
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
 
-      - name: Apply DroidDeck-Proton's DXVK keyed mutex patches
-        run: bash tools/linux-nightly/ddp-patches.sh "$DDP_DXVK_PATCHES_REF" patches/dxvk dxvk - $DDP_DXVK_PATCHES
+      - name: Apply DroidDeck's DXVK patch series
+        run: bash dd/tools/components/apply-series.sh dd/tools/dxvk/patches dxvk
 
       - name: Apply the gplasync patch
         id: patch
@@ -168,17 +213,16 @@ jobs:
         if: ${{ steps.build.outcome == 'success' }}
         run: |
           set -euo pipefail
-          read -r tag distance version < <(bash tools/linux-nightly/version.sh dxvk 'v[0-9]*' v)
+          tag=$TAG distance=0 version=${TAG#v}+$BUILD
           mkdir -p stage
           cp -r dxvk-built/dxvk-master/x64 stage/system32
           cp -r dxvk-built/dxvk-master/x32 stage/syswow64
-          since=$([ "$distance" -eq 0 ] && echo "$tag" || echo "$distance commits past $tag")
           if [ "$ID" = dxvk ]; then
             name="DD-dxvk-$version-nightly.wcp"; vname="DD-$version-nightly"
-            desc="DXVK master, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle."
+            desc="DXVK $tag with DroidDeck's patch series (${DD:0:9}). Upstream: Philip Rebohle."
           else
             name="DD-dxvk-gplasync-$version-nightly.wcp"; vname="DD-$version-gplasync-nightly"
-            desc="DXVK master + gplasync, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle, gplasync: Ph42oN."
+            desc="DXVK $tag + gplasync with DroidDeck's patch series (${DD:0:9}). Upstream: Philip Rebohle, gplasync: Ph42oN."
           fi
           bash tools/linux-nightly/pack.sh "$ID" stage out "$name" "$vname" "$desc" "$COMMIT" "$tag" "$distance" \
             "$(git -C dxvk log -1 --format=%s)"
@@ -210,6 +254,9 @@ jobs:
     timeout-minutes: 60
     env:
       COMMIT: ${{ needs.plan.outputs.dxvk }}
+      TAG: ${{ needs.plan.outputs.dxvk_tag }}
+      BUILD: ${{ needs.plan.outputs.dxvk_build }}
+      DD: ${{ needs.plan.outputs.dd }}
       LLVM_MINGW_TAG: '20261104'
     steps:
       - uses: actions/checkout@v4
@@ -272,11 +319,22 @@ jobs:
           ccache --max-size=1G
           ccache --zero-stats
 
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ needs.plan.outputs.dd }}
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk/patches
+            tools/vkd3d-proton/patches
+            tools/components/apply-series.sh
+
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
 
-      - name: Apply DroidDeck-Proton's DXVK keyed mutex patches
-        run: bash tools/linux-nightly/ddp-patches.sh "$DDP_DXVK_PATCHES_REF" patches/dxvk dxvk - $DDP_DXVK_PATCHES
+      - name: Apply DroidDeck's DXVK patch series
+        run: bash dd/tools/components/apply-series.sh dd/tools/dxvk/patches dxvk
 
       - name: Build
         run: |
@@ -325,7 +383,7 @@ jobs:
       - name: Package
         run: |
           set -euo pipefail
-          read -r tag distance version < <(bash tools/linux-nightly/version.sh dxvk 'v[0-9]*' v)
+          tag=$TAG distance=0 version=${TAG#v}+$BUILD
           copy_dll() {
             cp "dxvk/$1/src/d3d11/d3d11.dll" "$2/"
             cp "dxvk/$1/src/d3d10/d3d10core.dll" "$2/"
@@ -338,9 +396,8 @@ jobs:
           copy_dll build-x86 stage/syswow64
           llvm-strip --strip-all stage/system32/*.dll stage/syswow64/*.dll
           bash tools/linux-nightly/require-arm64x.sh stage/system32/*.dll
-          since=$([ "$distance" -eq 0 ] && echo "$tag" || echo "$distance commits past $tag")
           bash tools/linux-nightly/pack.sh dxvk-arm64ec stage out "DD-dxvk-arm64ec-$version-nightly.wcp" "DD-$version-arm64ec-nightly" \
-            "DXVK master ARM64X, $since (${COMMIT:0:8}) with DroidDeck-Proton's keyed mutex patches (${DDP_DXVK_PATCHES_REF:0:9}). Upstream: Philip Rebohle." \
+            "DXVK $tag ARM64X with DroidDeck's patch series (${DD:0:9}). Upstream: Philip Rebohle." \
             "$COMMIT" "$tag" "$distance" "$(git -C dxvk log -1 --format=%s)"
 
       - name: ccache stats
@@ -365,6 +422,9 @@ jobs:
         flavor: [standard, arm64ec]
     env:
       COMMIT: ${{ needs.plan.outputs.vkd3d }}
+      TAG: ${{ needs.plan.outputs.vkd3d_tag }}
+      BUILD: ${{ needs.plan.outputs.vkd3d_build }}
+      DD: ${{ needs.plan.outputs.dd }}
       LLVM_MINGW_TAG: ${{ matrix.flavor == 'arm64ec' && '20261104' || '20251104' }}
     steps:
       - uses: actions/checkout@v4
@@ -429,8 +489,22 @@ jobs:
           ccache --max-size=1G
           ccache --zero-stats
 
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ needs.plan.outputs.dd }}
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk/patches
+            tools/vkd3d-proton/patches
+            tools/components/apply-series.sh
+
       - name: Clone VKD3D-Proton
         run: bash tools/linux-nightly/clone.sh https://github.com/HansKristian-Work/vkd3d-proton src "$COMMIT"
+
+      - name: Apply DroidDeck's VKD3D-Proton patch series
+        run: bash dd/tools/components/apply-series.sh dd/tools/vkd3d-proton/patches src
 
       - name: Build
         env:
@@ -518,7 +592,7 @@ jobs:
           FLAVOR: ${{ matrix.flavor }}
         run: |
           set -euo pipefail
-          read -r tag distance version < <(bash tools/linux-nightly/version.sh src 'v[0-9]*' v)
+          tag=$TAG distance=0 version=${TAG#v}+$BUILD
           mkdir -p stage/system32 stage/syswow64
           for n in d3d12 d3d12core; do
             find src/build-64 -name "$n.dll" -exec cp -L {} stage/system32/ \;
@@ -526,14 +600,13 @@ jobs:
           done
           llvm-strip --strip-all stage/system32/*.dll stage/syswow64/*.dll
           [ "$FLAVOR" = standard ] || bash tools/linux-nightly/require-arm64x.sh stage/system32/*.dll
-          since=$([ "$distance" -eq 0 ] && echo "$tag" || echo "$distance commits past $tag")
           if [ "$FLAVOR" = standard ]; then
-            id=vkd3d-proton; vname="DD-$version-nightly"; what="VKD3D-Proton master"
+            id=vkd3d-proton; vname="DD-$version-nightly"; what="VKD3D-Proton $tag"
           else
-            id=vkd3d-proton-arm64ec; vname="DD-$version-arm64ec-nightly"; what="VKD3D-Proton master ARM64X"
+            id=vkd3d-proton-arm64ec; vname="DD-$version-arm64ec-nightly"; what="VKD3D-Proton $tag ARM64X"
           fi
           bash tools/linux-nightly/pack.sh "$id" stage out "DD-$id-$version-nightly.wcp" "$vname" \
-            "$what, $since (${COMMIT:0:8}). Upstream: Hans-Kristian Arntzen." \
+            "$what with DroidDeck's patch series (${DD:0:9}). Upstream: Hans-Kristian Arntzen." \
             "$COMMIT" "$tag" "$distance" "$(git -C src log -1 --format=%s)"
 
       - name: ccache stats
@@ -654,13 +727,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN: ${{ needs.plan.outputs.plan }}
+          SERIES: ${{ needs.plan.outputs.series }}
           PUBLISH: ${{ github.ref == 'refs/heads/main' && '--publish' || '' }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
           ls -la artifacts
           python3 tools/linux-nightly/publish.py --repo "$GITHUB_REPOSITORY" --tag linux-nightly \
-            --artifacts artifacts --plan "$PLAN" --target "$GITHUB_SHA" \
+            --artifacts artifacts --plan "$PLAN" --series "$SERIES" --target "$GITHUB_SHA" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --notes-out notes.md $PUBLISH
           { [ -n "$PUBLISH" ] && echo "## Published to linux-nightly" || echo "## Not published (not main); notes it would publish:"

@@ -40,7 +40,7 @@ def cell(text):
     return (text or "").replace("|", "\\|").replace("\n", " ")
 
 
-def merge(state, plan, metas, now, run_url):
+def merge(state, plan, metas, now, run_url, series=None):
     """Fold this run's results into state. Returns the list of (comp, old, new) that ran."""
     state.setdefault("components", {})
     state.setdefault("packages", {})
@@ -49,6 +49,8 @@ def merge(state, plan, metas, now, run_url):
         old = state["components"].get(comp, {}).get("commit")
         ran.append((comp, old, commit))
         state["components"][comp] = {"commit": commit, "checked_at": now, "run": run_url}
+        if (series or {}).get(comp):
+            state["components"][comp]["series"] = series[comp]
         for pid, pcomp, _ in PACKAGES:
             if pcomp != comp:
                 continue
@@ -77,11 +79,14 @@ def notes(state, ran):
         "Nightly builds of **DXVK**, **VKD3D-Proton** and **FEX** for DroidDeck's Linux Steam client, "
         "whose games run on glibc Protons (Valve's Proton ARM64, GE-Proton aarch64, proton-cachyos arm64).",
         "",
-        "Built from the latest upstream commit. A watcher checks upstream every hour and rebuilds only the "
+        "DXVK and VKD3D-Proton are built from their pinned upstream release with DroidDeck's patch series "
+        "([tools/dxvk/patches](https://github.com/Droid-Deck/DroidDeck/tree/main/tools/dxvk/patches), "
+        "[tools/vkd3d-proton/patches](https://github.com/Droid-Deck/DroidDeck/tree/main/tools/vkd3d-proton/patches)); "
+        "FEX is built from the latest upstream commit. A watcher checks every hour and rebuilds only the "
         "components that changed; each rebuilt file replaces the previous one, so this release always holds "
         "the newest build of every package.",
         "",
-        "> Nightly builds of upstream master: not always stable.",
+        "> FEX builds follow upstream main: not always stable.",
         "",
         f"**Updated:** {state['updated_at'][:16].replace('T', ' ')} UTC · [build run]({state['run']})",
         "",
@@ -119,9 +124,9 @@ def notes(state, ran):
         "Use GE-Proton or proton-cachyos: Steam restores Valve's own Proton on its next update.",
         "",
         "### Sources",
-        "- DXVK: [doitsujin/dxvk](https://github.com/doitsujin/dxvk) master (Philip Rebohle). gplasync: Ph42oN's patch, "
+        "- DXVK: [doitsujin/dxvk](https://github.com/doitsujin/dxvk) release (Philip Rebohle) plus DroidDeck's series. gplasync: Ph42oN's patch, "
         "the copy kept in [The412Banner/Nightlies](https://github.com/The412Banner/Nightlies/blob/main/patches/dxvk-gplasync-master.patch).",
-        "- VKD3D-Proton: [HansKristian-Work/vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton) master.",
+        "- VKD3D-Proton: [HansKristian-Work/vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton) release plus DroidDeck's series.",
         "- FEX: [FEX-Emu/FEX](https://github.com/FEX-Emu/FEX) main. DLLs built with llvm-mingw, unixlibs against glibc.",
         "",
         "Build steps follow the all-in-one nightly of [The412Banner/Nightlies](https://github.com/The412Banner/Nightlies).",
@@ -142,6 +147,7 @@ def main():
     ap.add_argument("--run-url", required=True)
     ap.add_argument("--target", required=True, help="full commit sha the release is created at")
     ap.add_argument("--notes-out", required=True)
+    ap.add_argument("--series", default="{}", help='JSON {"dxvk": "<patch series tree sha>", ...}')
     ap.add_argument("--publish", action="store_true")
     a = ap.parse_args()
 
@@ -163,7 +169,7 @@ def main():
     before = {pid: p.get("file") for pid, p in state.get("packages", {}).items()}
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    ran = merge(state, plan, metas, now, a.run_url)
+    ran = merge(state, plan, metas, now, a.run_url, json.loads(a.series))
     body = notes(state, ran)
     Path(a.notes_out).write_text(body)
     state_file = art / "state.json"

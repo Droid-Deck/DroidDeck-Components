@@ -1,8 +1,9 @@
 name: Watch Linux components upstream
 
-# Every hour: reads the newest commit of DXVK, VKD3D-Proton and FEX and compares it with the commit
-# each component last ran at (state.json on the linux-nightly release). Starts linux-nightly.yml
-# with only the components that moved. With no release yet, it starts all three, which creates it.
+# Every hour: for DXVK and VKD3D-Proton, reads the release pinned in DroidDeck main and the tree of its
+# patch series; for FEX, the newest upstream commit. Compares them with what each component last ran
+# at (state.json on the linux-nightly release) and starts linux-nightly.yml with only the components
+# that moved. With no release yet, it starts all three, which creates it.
 # Runs at :17, not :00: GitHub delays and drops scheduled runs at the top of the hour most.
 
 on:
@@ -24,7 +25,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Compare upstream with the last build
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: main
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk/patches
+            tools/vkd3d-proton/patches
+      - name: Compare with the last build
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -45,16 +58,21 @@ jobs:
           fi
 
           changed=""
-          for pair in dxvk:https://github.com/doitsujin/dxvk vkd3d:https://github.com/HansKristian-Work/vkd3d-proton fex:https://github.com/FEX-Emu/FEX; do
-            c=${pair%%:*} url=${pair#*:}
-            head=$(git ls-remote "$url" HEAD | cut -f1)
-            if [ -z "$head" ]; then echo "::warning::could not read $url HEAD"; continue; fi
+          for c in dxvk vkd3d fex; do
+            tree=""
+            if [ "$c" = fex ]; then
+              head=$(git ls-remote https://github.com/FEX-Emu/FEX HEAD | cut -f1)
+            else
+              read -r _ head tree _ < <(bash tools/linux-nightly/series.sh "$c" dd state.json) || head=""
+            fi
+            if [ -z "$head" ]; then echo "::warning::could not read $c"; continue; fi
             last=$(jq -r --arg c "$c" '.components[$c].commit // ""' state.json)
-            if [ "$head" != "$last" ]; then
-              echo "$c: ${last:0:8} -> ${head:0:8}"
+            last_tree=$(jq -r --arg c "$c" '.components[$c].series // ""' state.json)
+            if [ "$head" != "$last" ] || [ "$tree" != "$last_tree" ]; then
+              echo "$c: ${last:0:8} ${last_tree:0:8} -> ${head:0:8} ${tree:0:8}"
               changed="$changed $c"
             else
-              echo "$c: unchanged at ${head:0:8}"
+              echo "$c: unchanged at ${head:0:8} ${tree:0:8}"
             fi
           done
 
