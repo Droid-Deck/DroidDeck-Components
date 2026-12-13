@@ -130,6 +130,33 @@ class SeriesTest(unittest.TestCase):
         self.assertEqual(self.run_series("dxvk", {"dxvk": {"version": "DD-3.2.0+14-nightly"}})[3], "1")
 
 
+class FetchStateTest(unittest.TestCase):
+    def fetch(self, gh_body):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "bin").mkdir()
+            gh = d / "bin/gh"
+            gh.write_text("#!/bin/sh\n" + gh_body)
+            gh.chmod(0o755)
+            out = d / "state.json"
+            run = subprocess.run(["bash", str(TOOLS / "fetch-state.sh"), "o/r", str(out)],
+                                 env={"PATH": f"{d / 'bin'}:/usr/bin:/bin"}, text=True, capture_output=True)
+            return run.returncode, out.read_text() if out.exists() else None
+
+    def test_a_missing_release_or_asset_starts_from_empty_state(self):
+        for message in ("release not found", "no assets match the file pattern"):
+            self.assertEqual(self.fetch(f'echo "{message}" >&2\nexit 1\n'), (0, "{}\n"))
+
+    def test_any_other_download_failure_stops_the_run(self):
+        code, state = self.fetch('echo "HTTP 502: Bad Gateway" >&2\nexit 1\n')
+        self.assertNotEqual(code, 0)
+        self.assertIsNone(state)
+
+    def test_the_published_state_is_kept(self):
+        body = 'while [ "$1" != "-O" ]; do shift; done\necho \'{"components":{}}\' > "$2"\n'
+        self.assertEqual(self.fetch(body), (0, '{"components":{}}\n'))
+
+
 class WorkflowTest(unittest.TestCase):
     def test_only_main_publishes_and_watcher_avoids_the_top_of_the_hour(self):
         build = yaml.safe_load((ROOT / ".github/workflows/linux-nightly.yml").read_text())

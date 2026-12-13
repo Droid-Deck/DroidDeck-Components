@@ -79,7 +79,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh release download linux-nightly -R "$REPO" -p state.json -O state.json 2>/dev/null || echo '{}' > state.json
+          bash tools/linux-nightly/fetch-state.sh "$REPO" state.json
           echo "dd=$(git -C dd rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           plan='{}' series='{}'
           for c in $COMPONENTS; do
@@ -175,7 +175,7 @@ jobs:
           sparse-checkout: |
             tools/dxvk/patches
             tools/vkd3d-proton/patches
-            tools/components/apply-series.sh
+            tools/components
 
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
@@ -328,7 +328,7 @@ jobs:
           sparse-checkout: |
             tools/dxvk/patches
             tools/vkd3d-proton/patches
-            tools/components/apply-series.sh
+            tools/components
 
       - name: Clone DXVK
         run: bash tools/linux-nightly/clone.sh https://github.com/doitsujin/dxvk.git dxvk "$COMMIT"
@@ -498,7 +498,7 @@ jobs:
           sparse-checkout: |
             tools/dxvk/patches
             tools/vkd3d-proton/patches
-            tools/components/apply-series.sh
+            tools/components
 
       - name: Clone VKD3D-Proton
         run: bash tools/linux-nightly/clone.sh https://github.com/HansKristian-Work/vkd3d-proton src "$COMMIT"

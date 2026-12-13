@@ -50,12 +50,8 @@ jobs:
             exit 0
           fi
 
-          if gh release download linux-nightly -R "$REPO" -p state.json -O state.json 2>/dev/null; then
-            echo "state.json from linux-nightly:"; jq -c .components state.json
-          else
-            echo "No linux-nightly state yet: every component counts as changed."
-            echo '{}' > state.json
-          fi
+          bash tools/linux-nightly/fetch-state.sh "$REPO" state.json
+          jq -c '.components // {}' state.json
 
           changed=""
           for c in dxvk vkd3d fex; do
