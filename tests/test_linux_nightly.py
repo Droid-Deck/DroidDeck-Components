@@ -122,12 +122,12 @@ class SeriesTest(unittest.TestCase):
             return out.stdout.split()
 
     def test_series_reports_the_pinned_tag_commit_tree_and_next_build(self):
-        packages = {"dxvk": {"version": "3.2.1+8"}, "dxvk-gplasync": {"version": "3.2.1+8"},
-                    "vkd3d-proton": {"version": "3.2+5"}, "fex": {"version": "2612+3"}}
+        packages = {"dxvk": {"version": "DD-3.2.1+8-nightly"}, "dxvk-arm64ec": {"version": "DD-3.2.1+7-arm64ec-nightly"},
+                    "vkd3d-proton": {"version": "DD-3.2+5-nightly"}, "fex": {"version": "DD-2612+51-nightly"}}
         self.assertEqual(self.run_series("dxvk", packages), ["v3.2.1", DXVK_NEW, "e" * 40, "9"])
 
     def test_a_new_release_starts_its_builds_at_one(self):
-        self.assertEqual(self.run_series("dxvk", {"dxvk": {"version": "3.2.0+14"}})[3], "1")
+        self.assertEqual(self.run_series("dxvk", {"dxvk": {"version": "DD-3.2.0+14-nightly"}})[3], "1")
 
 
 class WorkflowTest(unittest.TestCase):

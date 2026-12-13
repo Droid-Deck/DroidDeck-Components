@@ -14,6 +14,6 @@ commit=$(git ls-remote "$url" "refs/tags/$tag^{}" | cut -f1)
 series=$(git -C "$dd" rev-parse "HEAD:$dir")
 version=${tag#v}
 last=$(jq -r --arg p "$pkg" --arg v "$version+" '[(.packages // {}) | to_entries[]
-  | select(.key | startswith($p)) | .value.version // empty | select(startswith($v))
-  | ltrimstr($v) | tonumber? ] | max // 0' "$state")
+  | select(.key | startswith($p)) | .value.version // empty | ltrimstr("DD-") | select(startswith($v))
+  | ltrimstr($v) | split("-")[0] | tonumber? ] | max // 0' "$state")
 echo "$tag $commit $series $((last + 1))"
