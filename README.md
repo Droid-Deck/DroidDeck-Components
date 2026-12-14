@@ -65,8 +65,9 @@ all on one release that is kept up to date.
   series changes on DroidDeck's `main`.
 - `.github/workflows/linux-nightly.yml`: builds those components at the pinned tag with DroidDeck's
   patch series on top (FEX's unixlibs against glibc), replaces their files on the release and rewrites
-  its notes. If the gplasync patch no longer applies or builds on the pinned DXVK, the previous gplasync
-  file stays.
+  its notes. The gplasync package adds DroidDeck's `tools/dxvk/patches/gplasync` series
+  ([Ph42oN](https://gitlab.com/Ph42oN/dxvk-gplasync)'s patch). If it no longer applies or builds on the
+  pinned DXVK, the previous gplasync file stays.
   FEX gets [DroidDeck-Proton](https://github.com/Droid-Deck/DroidDeck-Proton)'s `patches/fex`
   ([Dmage22](https://github.com/Dmage22/FEX-D2)'s fixes for Blizzard's protected loaders) on top of
   FEX main. The patch source is pinned by `DDP_FEX_PATCHES_REF`; `tools/linux-nightly/fex-patches.patch`

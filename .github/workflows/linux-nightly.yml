@@ -7,7 +7,7 @@ name: Linux components nightly
 #
 # Packages: dxvk, dxvk-arm64ec, dxvk-gplasync, vkd3d-proton, vkd3d-proton-arm64ec, fex. The build
 # steps follow the all-in-one nightly of The412Banner/Nightlies (same sources, toolchains, cross
-# files and gplasync patch); only the packaging differs: a Proton tree under files/lib/wine/ with
+# files; the gplasync patch is DroidDeck's tools/dxvk/patches/gplasync); only the packaging differs: a Proton tree under files/lib/wine/ with
 # profile type DXVK-Linux / VKD3D-Linux / FEXCore-Linux. FEX's unixlibs are built against glibc
 # (the Nightlies ones are bionic, for Android), as in its fexcore-linux-stable workflow.
 #
@@ -41,7 +41,6 @@ concurrency:
 
 env:
   LLVM_MINGW_TAG: '20251104'
-  GPLASYNC_PATCH_URL: https://raw.githubusercontent.com/The412Banner/Nightlies/main/patches/dxvk-gplasync-master.patch
 
 jobs:
   plan:
@@ -188,11 +187,7 @@ jobs:
         if: ${{ matrix.flavor == 'gplasync' }}
         run: |
           set -uo pipefail
-          curl -fsSL "$GPLASYNC_PATCH_URL" -o gplasync.patch || { echo "reason=the gplasync patch could not be downloaded" >> "$GITHUB_OUTPUT"; exit 0; }
-          echo "patch sha256 $(sha256sum gplasync.patch | cut -d' ' -f1)"
-          cd dxvk
-          # patch --fuzz (not git apply), as in Nightlies: tolerates minor context drift vs master.
-          if patch -p1 --fuzz=3 --dry-run < ../gplasync.patch >/dev/null 2>&1 && patch -p1 --fuzz=3 < ../gplasync.patch; then
+          if bash dd/tools/components/apply-series.sh dd/tools/dxvk/patches/gplasync dxvk; then
             echo "applied=1" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::the gplasync patch does not apply to DXVK ${COMMIT:0:8}; the previous gplasync build stays"

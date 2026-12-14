@@ -166,6 +166,11 @@ class WorkflowTest(unittest.TestCase):
         cron = watch[True]["schedule"][0]["cron"]
         self.assertNotEqual(cron.split()[0], "0")
 
+    def test_every_dxvk_patch_comes_from_the_droiddeck_series(self):
+        text = (ROOT / ".github/workflows/linux-nightly.yml").read_text()
+        self.assertNotIn("githubusercontent.com/The412Banner/Nightlies", text)
+        self.assertIn("dd/tools/dxvk/patches/gplasync", text)
+
 
 if __name__ == "__main__":
     unittest.main()
