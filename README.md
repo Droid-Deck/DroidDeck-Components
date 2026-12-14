@@ -60,11 +60,13 @@ all on one release that is kept up to date.
 `files/lib/wine/` with profile type `DXVK-Linux`, `VKD3D-Linux` or `FEXCore-Linux`.
 
 - `.github/workflows/watch-linux-nightly.yml`: every hour compares upstream with `state.json` and
-  starts the build for the components that moved.
-- `.github/workflows/linux-nightly.yml`: builds those components with the steps of
-  [The412Banner/Nightlies](https://github.com/The412Banner/Nightlies)' all-in-one nightly (FEX's
-  unixlibs against glibc), replaces their files on the release and rewrites its notes. If the
-  gplasync patch no longer applies or builds on DXVK master, the previous gplasync file stays.
+  starts the build for the components that moved: DXVK and VKD3D-Proton when the upstream tag pinned
+  in DroidDeck's `tools/dxvk/patches/release` or `tools/vkd3d-proton/patches/release` or that patch
+  series changes on DroidDeck's `main`.
+- `.github/workflows/linux-nightly.yml`: builds those components at the pinned tag with DroidDeck's
+  patch series on top (FEX's unixlibs against glibc), replaces their files on the release and rewrites
+  its notes. If the gplasync patch no longer applies or builds on the pinned DXVK, the previous gplasync
+  file stays.
   FEX gets [DroidDeck-Proton](https://github.com/Droid-Deck/DroidDeck-Proton)'s `patches/fex`
   ([Dmage22](https://github.com/Dmage22/FEX-D2)'s fixes for Blizzard's protected loaders) on top of
   FEX main. The patch source is pinned by `DDP_FEX_PATCHES_REF`; `tools/linux-nightly/fex-patches.patch`
@@ -82,7 +84,10 @@ LGPL-2.1-or-later.
 
 DroidDeck reads its package catalogs from this repository's `main`: `components.json` (Windows
 components), `desktop.json` (desktop and emulator packages), `linuxfs.json` (the Linux runtime) and
-`steam-seed.json` (the Steam seed). `fex.json` records the FEX build x86 programs run on (the app follows it
+`steam-seed.json` (the Steam seed). `nightlies.json` pins, by sha256 and size, the earlier DXVK,
+VKD3D-Proton and FEX packages of [The412Banner/Nightlies](https://github.com/The412Banner/Nightlies)
+that are mirrored here under the same release tags (`Dxvk-Linux`, `Dxvk-arm64ec-Linux`,
+`Dxvk-gplasync-Linux`, `Vkd3d-proton-Linux`, `FexCore-Linux`, `FEXCore-2611.1`). `fex.json` records the FEX build x86 programs run on (the app follows it
 and installs it in every session) and `fex-rootfs.json` the x86-64 system it runs in (FEX-Emu's Ubuntu 24.04
 rootfs, whose sha256 `droiddeck-steam-x64` pins). Every file they point at lives on a
 release here, produced by a workflow in `.github/workflows/`:
