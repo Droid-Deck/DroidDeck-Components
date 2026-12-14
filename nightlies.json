@@ -1,0 +1,471 @@
+{
+ "source": "The412Banner/Nightlies",
+ "recorded": "2026-12-14",
+ "packages": [
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-1.10.3-linux.wcp",
+   "sha256": "215b8b9715f2d51b4c93c166d92e0b68afcdce41ec5c8cbac093f8cc86051a77",
+   "size": 2820271
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/Dxvk-1.7.2-linux.wcp",
+   "sha256": "dd3060d316cab6cf655dbab59f2e3d66cea2bf80ee542591537a1613f40bc393",
+   "size": 3255761
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.3.1-linux.wcp",
+   "sha256": "49917a3ab73dc2cb9cc67aac83051bf579bfba75cb8a2115e86b8465307aac16",
+   "size": 3215727
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.4.1-linux.wcp",
+   "sha256": "a2447b6c2627238d8b0518c90f3d9f50f70a04b16443e2deb7791da4efe21e23",
+   "size": 3519933
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.4.1-pre-reg-linux.wcp",
+   "sha256": "a50133b3d28ba99b4e6bfefa4fb4073326ca6aa328a0167b27f0a8cd89bdb0d3",
+   "size": 3658103
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/Dxvk-2.4.1.-special-d8-linux.wcp",
+   "sha256": "fec53ff780beaa1a374ed4878cc19a27adcea7695e92437f54ece9700f723e0e",
+   "size": 4353217
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.5.3-linux.wcp",
+   "sha256": "6802887c58194516ebe9583ac0ed8626ae9fe7302990719ce64b5d0798f6a40a",
+   "size": 3784663
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.6.2-linux.wcp",
+   "sha256": "62f3dcafafd94d1e28776dadb5589a55fb08660a24736200e5f0638f59a84845",
+   "size": 3880066
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-2.7.1-linux.wcp",
+   "sha256": "998f5b375e759d63dbd7a8dbcfec1e0ebd7bfff9e2fbccfb045ae88b4ebccb38",
+   "size": 3970498
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.0-linux.wcp",
+   "sha256": "72e43e1770e48b1db68230de59c53851a08a70d9a9923ebce0c4865161da78eb",
+   "size": 8598044
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.0.2-linux.wcp",
+   "sha256": "54d6e69f91ed3c65c6fe318c52ffddc078a476e7cfef16764dba3d68a8b987b0",
+   "size": 8679057
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.1-linux.wcp",
+   "sha256": "4b2bd84bb996be9d1bac6597de83430d9b5102ca69483f9425358b6fe969ea25",
+   "size": 8715827
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.1.1-linux.wcp",
+   "sha256": "0a8902815a850684ee0f2f1d9bb16e782d6c830e57a2d7a89444db89a75699d0",
+   "size": 8713360
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.2-linux.wcp",
+   "sha256": "64ee71eaa0d1e70c1b98b5a7f0439fdd5837636a419bd31372ef07436ebd612c",
+   "size": 11001024
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-3.2.1-linux.wcp",
+   "sha256": "6d742990748f5006a9de5dfb6580966f99b3362e1f7eb53c00b08fb89a6e08bf",
+   "size": 9566609
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-low-latency-3.1.1-2-linux.wcp",
+   "sha256": "6952214d1bc016f87fb2f6cf3fd359a4e55ad049dfddb4c674bf3f9161d49ddc",
+   "size": 8968607
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-Linux/dxvk-v2.3.1-stripped-linux.wcp",
+   "sha256": "70c23137cbfbec3a47c97b33af50870dccc131f65d3c33c512d24a579f15fec4",
+   "size": 2664607
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.3.1-linux.wcp",
+   "sha256": "f17777b1687a61e86dee19d2109b44d0750405dad1af6d10d67507d004cb8f9c",
+   "size": 3365921
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.4.1-linux.wcp",
+   "sha256": "b345233a4605765e8d6064bd884398ea2628fdf9eacba6ea806d052ed5928519",
+   "size": 3684321
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.4.1-pre-reg-linux.wcp",
+   "sha256": "967f391c83381f0327195f7a1b89a52027b901dd055ca5312c8b24b981d2fcbd",
+   "size": 3871335
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.5.3-linux.wcp",
+   "sha256": "1880138aa9313927d2e78a9437ddbc8b6132e39a1c6cff6af048f03ca7c555a5",
+   "size": 3960163
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.6.2-linux.wcp",
+   "sha256": "48fd61bf22a5478b0b4f87125578548111c3ae0242b12db0835644ee6b4da4f5",
+   "size": 4045236
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-2.7.1-linux.wcp",
+   "sha256": "66f2e15aa81f537a41ba1ef7cc693309b321fca3f6ba89e0173266a54083aebf",
+   "size": 4119760
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.0-linux.wcp",
+   "sha256": "97bfd42c3d0b733f43db5f927085bb98695fb36311eea1d7e8ca22f40814ca10",
+   "size": 6329362
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.0.2-linux.wcp",
+   "sha256": "a63ceed1e281bafdee4300ef232578d1c0ea82a77159dc9625664e20548a59d1",
+   "size": 6357514
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.1-linux.wcp",
+   "sha256": "0f3190d289739ab86bfb362fbc2e3eb3c60140d7f5fb3b207a8c01715703d808",
+   "size": 6392227
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.1.1-linux.wcp",
+   "sha256": "d8f10609d4543fe4db2f95aec43ab875e3b50635635d031df0c6c4fa10212902",
+   "size": 6390555
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.2-linux.wcp",
+   "sha256": "8809b4d30b7a3136ff97409a6e82024e0a53ac4ff058614903dc49bba9a3b4ca",
+   "size": 6452422
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-arm64ec-3.2.1-linux.wcp",
+   "sha256": "9d258f5104838af738937e9e17574acbca45508afee4a3abed518dc322a0f47a",
+   "size": 6531059
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-arm64ec-Linux/dxvk-low-latency-arm64ec-3.1.1-2-linux.wcp",
+   "sha256": "740283653148b4eaf7e48d259c7ee0620ad388a23f3c39167fd8bd9720f84473",
+   "size": 6516700
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/Dxvk-2.6-2-gplasync-linux.wcp",
+   "sha256": "b854a4985e947840553b657b001dc65401fc5f32ca54b9b03dfae43597646af2",
+   "size": 4985926
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.3.1-1-linux.wcp",
+   "sha256": "63d115856c225309c9b8b7330a250535757ea77c445cb8d83170152de0cd796f",
+   "size": 3214027
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.4.1-1-linux.wcp",
+   "sha256": "e467f4dec93caafffb9460177908c664294e861bdcff596fbd7cd0de01deff21",
+   "size": 3519413
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.4.1-1-pre-reg-linux.wcp",
+   "sha256": "379b5dcde331de45a5f0ac7775d2c657c9c1510616afb9143ab8cdfbfa8e5342",
+   "size": 3661533
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.5.3-1-linux.wcp",
+   "sha256": "0a25f0f39e64215fdc5fe0e17142aaff5450cfce46e391f2ea241a0458a1ee49",
+   "size": 3752860
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.6.2-1-linux.wcp",
+   "sha256": "c7bbe2a8542b14e0e4d87b0b489f875bfb29dda9adb5b1b6c7ed805f8fcc0350",
+   "size": 3882717
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-2.7.1-1-linux.wcp",
+   "sha256": "ecea141779def28e25340f5430b96efb2760d70763ea66c27e495f2fcc7794b1",
+   "size": 3977394
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.0-1-linux.wcp",
+   "sha256": "d99596ec493c1d2573bf323f1d6ce5aba59ec8b7db9c533d08b52a3c8a19f751",
+   "size": 7480718
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.0.2-1-linux.wcp",
+   "sha256": "0fda7e40c407fadfa8de64eef9d242ab136d392a8c55bbc75c7f8a0551901608",
+   "size": 7903917
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.1-1-binsem-linux.wcp",
+   "sha256": "b0d1d30cfa049d93e4b77a53bd228961fa1c37ac11e440d840caf98d5ebad77f",
+   "size": 8455549
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.1-1-linux.wcp",
+   "sha256": "d38a1a73de191583b530efa08f43bbd32829b1c4177d77b7833c4c1746eb4650",
+   "size": 8447064
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.1-a6xx-1-linux.wcp",
+   "sha256": "e4d0fa5c336340eb1e730e9eac3706f38e27879ce171803005836088c73f291e",
+   "size": 8506021
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.1.1-1-linux.wcp",
+   "sha256": "c51f001f97c882096949fbb6190f045417ee016f9faebd7877c702a73993654c",
+   "size": 8451169
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.2-1-linux.wcp",
+   "sha256": "a31dda3763f5b23b0d1dc47ae830c785163eeba4c03869d34d155b9734abd592",
+   "size": 10416518
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.2-a6xx-1-linux.wcp",
+   "sha256": "cf53d58fbd596927106912ac8bb57cba709ea7f31590bceffa46706af096766a",
+   "size": 8724454
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.2.1-1-linux.wcp",
+   "sha256": "fe23655a456c894a857838c2cf379bc5f1bef11c618f16a734a40fdb8a5f74a4",
+   "size": 8724374
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-3.2.1-a6xx-1-linux.wcp",
+   "sha256": "5cf0f3ddd5d48e704cf43ce0ea8233884f945ae2a6bb8adef2af2aae4cabfaaf",
+   "size": 8724379
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-arm64ec-3.1-a6xx-1-linux.wcp",
+   "sha256": "042bfa49d6258cb59d553753afd83406478620293e3f02c8274d9c9e7054a6fd",
+   "size": 6443901
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-arm64ec-3.2-a6xx-1-linux.wcp",
+   "sha256": "c8d2d44852d66e285d5f0532064de45d768f67e1779c91aa021a5ce96b122f2c",
+   "size": 6532931
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Dxvk-gplasync-Linux/dxvk-gplasync-arm64ec-3.2.1-a6xx-1-linux.wcp",
+   "sha256": "6bcdc07c803cc51fee0599db00e40105a8aa13dc418d56c711d959b63080045d",
+   "size": 6551296
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/Vk3dk-3.0b-Tfix-linux.wcp",
+   "sha256": "72a3520012c3a2a642af7c60630038b8d65b62cbeb11a2c204489d59e6f6e2e6",
+   "size": 3547283
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/Vk3dk-proton-3.0b-tilting-linux.wcp",
+   "sha256": "37d59f2c4cac5e0b2273a4cb2179c2dc8ab73dc946c75169f37ac5e28bed811a",
+   "size": 4011152
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-low-latency-3.0.1-2-linux.wcp",
+   "sha256": "7238f4bd7297c8fefd493c4ac8849bb52b54e68656836e41ef4f6942e4bdfe90",
+   "size": 3310742
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-low-latency-arm64ec-3.0.1-2-linux.wcp",
+   "sha256": "967e917778d5cea9f09abf701cbbfcae1397c7e8a007284acdc42f30273eb835",
+   "size": 3327353
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-2.12-linux.wcp",
+   "sha256": "ee818d6e0607cd5953689a181f523297c6d7aec3a43a088e18ee461b80a07fef",
+   "size": 2140631
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-2.14.1-linux.wcp",
+   "sha256": "2d3932238b06cb24225f928e8da49d08ca860553b4bfcc3dda702efa110ff414",
+   "size": 1973688
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-2.7-linux.wcp",
+   "sha256": "7871a1cb17c7890c6394b4cfb629076324f797d88eb1148b80d96017419e4bd9",
+   "size": 1940477
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-2.9-linux.wcp",
+   "sha256": "716b27c864c8c3d6782dd9cef3eee4af85b2612be7f7f9f98043171aaaf81a4e",
+   "size": 2024842
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-3.0.1-linux.wcp",
+   "sha256": "443884df2fb1da23ba8053319c53c6f3005888948a87a3d334261423b2bb6a70",
+   "size": 3126388
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-3.0a-linux.wcp",
+   "sha256": "f7c3b1c0bc4f251eb8c0bf06f2e82c398a1744c523a36311c54debe80c047374",
+   "size": 10580651
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-3.0b-linux.wcp",
+   "sha256": "7fa57fe611468ff06cedaa3246a4ed74acceafe8767cac0ff80f83b2d49ca887",
+   "size": 3043699
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-3.1-linux.wcp",
+   "sha256": "a6ef7e515eb9d6c06b4501c83e61d9b989f36cf2a5140fcf157e353c2ea65529",
+   "size": 3236521
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-3.2-linux.wcp",
+   "sha256": "57f91ad1207431f1c798e7a199645573a626b75277b313ecd0f1568f0fffa06f",
+   "size": 3267734
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-arm64ec-3.1-linux.wcp",
+   "sha256": "a5384c014d3495840a857823c94bc1d44b54b1968b0e201eac2ba5394b7881ee",
+   "size": 3253060
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-arm64ec-3.1-xbox-linux.wcp",
+   "sha256": "c5381caa9e9c2dfad4e2ce7e4f13f3638c063882cca67ae140b470364db579f6",
+   "size": 3254650
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/Vkd3d-proton-Linux/vkd3d-proton-arm64ec-3.2-linux.wcp",
+   "sha256": "f5ccf9c42040faf24b0b106d2b6c7c9b4957d371553904d4ec2b164a1bb9fa11",
+   "size": 3288754
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2507-linux.wcp",
+   "sha256": "eb070869a1baa7aa43ff12f66c98955e04394a986926defa7e7bb76666eed741",
+   "size": 1249553
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2508-linux.wcp",
+   "sha256": "00d161e8aad87e4c93b395988e72606da87bfc739b49c81c3570e8c2711d32fc",
+   "size": 1274788
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2508.1-linux.wcp",
+   "sha256": "d455c242580fc7548a94fbe8c8e935060fffd5e1a8b33a299efc99e6f8267116",
+   "size": 1274925
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2509-linux.wcp",
+   "sha256": "1799cf7ab03f6edf759d17d3bcebcf5587ba42b7ab10807701cf1d406602754f",
+   "size": 1253581
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2509.1-linux.wcp",
+   "sha256": "615b950d8aca5f6828271cde704c95918f7d4ca5c0259eed4ac7c7fe610655dc",
+   "size": 1253659
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2510-linux.wcp",
+   "sha256": "18c2e0f6314ccd95fe4a92730f38c4803feaa2e85135ae7988d4515528be42d9",
+   "size": 1258612
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2511-linux.wcp",
+   "sha256": "ba85e7299ef02b82b8abddeb90a5cf8007cc9767d682fa8bc9c4b62306a92016",
+   "size": 1255888
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2512-linux.wcp",
+   "sha256": "33540a150e41e49f28d2204945fb4d95b6159f0ae6b06b67061d3e3aec7cb11a",
+   "size": 1272600
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2601-linux.wcp",
+   "sha256": "dee320f72ba7b37839b2c219f93975503b5a9acdd9a8ad3f3ea67b16ab8eb890",
+   "size": 1285360
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2603-linux.wcp",
+   "sha256": "6c2aadc914bb3f4b9e447c0b7a7c527b236d16aaebac33082f57f12ab830405e",
+   "size": 1082333
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2604-linux.wcp",
+   "sha256": "b2a287fd9702b04cfd4d80fc1876568fa9e4bb910448e4f04ad9c1f674ae220c",
+   "size": 1096643
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2605-linux.wcp",
+   "sha256": "0476244aac17c70cabd6574563df5c02185936c303bf45f444159100248d4b56",
+   "size": 1105096
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2607-linux.wcp",
+   "sha256": "030060aecbdf38c69aa0b5c17884e7e5025aaa1245cf0c0f4c44bd770ea9808f",
+   "size": 1115240
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2609-d2rfix25-linux.wcp",
+   "sha256": "ddc6fef523259a207e7da3bb6bd76f88fdee0459df8c29286bbe6488eb6ed18d",
+   "size": 1394669
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2609-linux.wcp",
+   "sha256": "c41b25ee3eb3d6220fc4c4416d4d816bea118cda4fb96182bd164f292b87db07",
+   "size": 1157991
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2610-d2rfix28-linux.wcp",
+   "sha256": "1994efd8dc9014e00d495671bd154fc1a4c5e534c4e29449aea2f8874bd1bc3e",
+   "size": 1520772
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2610-linux.wcp",
+   "sha256": "188e5ea9e5370757159de8e14d9483f044179e467a94d855c5fa527e3510d51b",
+   "size": 1282532
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2611-linux.wcp",
+   "sha256": "17b5bfaab478da8db4890e9a1e995224514acc13c75206f91ab1f1727b124b7a",
+   "size": 1294068
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2611-PPA-linux.wcp",
+   "sha256": "cdc63e9f7d1aa276f5eeb3113f055ba7eedeb23225fb6681a384ff50eba695ae",
+   "size": 1750724
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2611.1-linux.wcp",
+   "sha256": "0d5b8a872c1e4dd53b7cb1d62049d6d43c4dfd4b4d80e4816050460ec04f8d81",
+   "size": 1293197
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2611.1-PPA-linux.wcp",
+   "sha256": "db51793fa89b4e2635457d9e745db1dcae864ab7dd5f41e1d59510b3d71043c8",
+   "size": 1738683
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2612-linux.wcp",
+   "sha256": "478f1c42c429108f79be341f17ee78f64b5e914c88e29f486e0af1fcf3e9717b",
+   "size": 1302069
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FexCore-Linux/FEXCore-2612-PPA-linux.wcp",
+   "sha256": "8ad3c782ec2d9930642e3ae45919a177b29e7befa64e5c70633531757e1d8116",
+   "size": 1744940
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FEXCore-2611.1/FEXCore-2611.1-PPA-unix.wcp",
+   "sha256": "d139b204558e5a89d5762c07f4db4080ed7ce64fa660c0a7426459571c1ed0c6",
+   "size": 1765847
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FEXCore-2611.1/FEXCore-2611.1-PPA.wcp",
+   "sha256": "86cdea29156f2bdcf54bc2b2557c5b7687314c84bc2910224a6df65b469bafbb",
+   "size": 1732278
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FEXCore-2611.1/FEXCore-2611.1-unix.wcp",
+   "sha256": "caca997e5e077feb5d9b7cf0f2c680cd93b442278903e3f3e7b1bd9cd544770c",
+   "size": 1322326
+  },
+  {
+   "url": "https://github.com/The412Banner/Nightlies/releases/download/FEXCore-2611.1/FEXCore-2611.1.wcp",
+   "sha256": "60ef9fefd5a01e353d9266ddb2ad50317ff6f526bc0f42a96408651e373fa8b4",
+   "size": 1288148
+  }
+ ]
+}
