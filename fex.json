@@ -3,16 +3,34 @@
   "category": "fex",
   "release": "fex",
   "name": "FEX for the x86-64 Steam client",
-  "version": "2612-r24",
+  "version": "2612-r25",
   "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex/fex.tzst",
-  "sha256": "6bd3947a81ee97f072e7af96bf952d01ffb10e3f8a9ca8a318a9ab25c0a30877",
-  "size": 4365855,
-  "file_size": 4365855,
-  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 675335337d04edf5a1bb751ca3b518e42d122f70 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
+  "sha256": "c4a09cfd461929236c7743debae3b2a8ae73f8742a649ab0937d276c4e800d18",
+  "size": 4363880,
+  "file_size": 4363880,
+  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 105daeb498eaac578589c1c1e7a14c3d2515bf27 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
   "fex": "FEX-2612.1",
-  "source": "675335337d04edf5a1bb751ca3b518e42d122f70",
-  "series": "2612.1-675335337",
+  "source": "105daeb498eaac578589c1c1e7a14c3d2515bf27",
+  "series": "2612.1-105daeb49",
   "builds": [
+    {
+      "version": "2612-r25",
+      "release": "fex-2612-r25",
+      "fex": "FEX-2612.1",
+      "source": "105daeb498eaac578589c1c1e7a14c3d2515bf27",
+      "series": "2612.1-105daeb49",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r25/fex.tzst",
+        "sha256": "c4a09cfd461929236c7743debae3b2a8ae73f8742a649ab0937d276c4e800d18",
+        "size": 4363880
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-105daeb49.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r25/DD-FEXCore-2612.1-105daeb49.wcp",
+        "sha256": "237a5cb463242b967cf76bf8d4521411496835d16288ddcfccca9f3664491190",
+        "size": 1311479
+      }
+    },
     {
       "version": "2612-r24",
       "release": "fex-2612-r24",
