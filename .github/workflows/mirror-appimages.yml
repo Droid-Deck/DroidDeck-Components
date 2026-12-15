@@ -29,7 +29,8 @@ jobs:
           # id  upstream url. Only what is being added: every file listed is re-fetched and replaces
           # the release copy, and a moving upstream link (DuckStation's "latest") would no longer
           # match its checksum in desktop.json. Mirrored before: rpcs3 (build 9e86f165), duckstation
-          # (latest @ 2026-09-20), melonds (1.1), armsx2 (nightly-20260923, 4K pages).
+          # (latest @ 2026-09-20), melonds (1.1), armsx2 (nightly-20260923, 4K pages), armsx2-16k
+          # (nightly-20260923, 16K pages).
           while read -r id url; do
             [ -n "$id" ] || continue
             ext=${url##*.}
@@ -37,6 +38,108 @@ jobs:
             sha256sum "$id.$ext" | awk '{print $1}' > "$id.sha256"
             echo "  $id $(stat -c %s "$id.$ext") $(cat "$id.sha256") $id.$ext"
           done <<'LIST'
-          armsx2-16k https://github.com/ARMSX2/ARMSX2/releases/download/nightly-20260923/ARMSX2-nightly-20260923-92aa2174da-Linux-arm64-16K-pages.AppImage
+          fbneo_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fbneo_libretro.so.zip
+          fbneo_libretro.license https://raw.githubusercontent.com/libretro/FBNeo/5547052b209b5a5291aa087b5ab4f36c3904b78e/src/license.txt
+          stella_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/stella_libretro.so.zip
+          prosystem_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/prosystem_libretro.so.zip
+          atari800_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/atari800_libretro.so.zip
+          virtualjaguar_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/virtualjaguar_libretro.so.zip
+          mednafen_saturn_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_saturn_libretro.so.zip
+          mupen64plus_next_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mupen64plus_next_libretro.so.zip
+          melondsds_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/melondsds_libretro.so.zip
+          picodrive_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/picodrive_libretro.so.zip
+          handy_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/handy_libretro.so.zip
+          fmsx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fmsx_libretro.so.zip
+          bsnes_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/bsnes_libretro.so.zip
+          mesen-s_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mesen-s_libretro.so.zip
+          snes9x2010_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/snes9x2010_libretro.so.zip
+          snes9x2010_libretro.license https://raw.githubusercontent.com/libretro/snes9x2010/7ed573616f6d2048634d9408d73b201fe51c0cb7/LICENSE.txt
+          gpsp_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gpsp_libretro.so.zip
+          vba_next_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vba_next_libretro.so.zip
+          vbam_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vbam_libretro.so.zip
+          gearboy_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gearboy_libretro.so.zip
+          fceumm_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fceumm_libretro.so.zip
+          mesen_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mesen_libretro.so.zip
+          quicknes_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/quicknes_libretro.so.zip
+          gearsystem_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gearsystem_libretro.so.zip
+          smsplus_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/smsplus_libretro.so.zip
+          mednafen_supergrafx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_supergrafx_libretro.so.zip
+          melonds_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/melonds_libretro.so.zip
+          mednafen_ngp_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_ngp_libretro.so.zip
+          race_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/race_libretro.so.zip
+          mednafen_pcfx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_pcfx_libretro.so.zip
+          mame_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mame_libretro.so.zip
+          mame2003_plus_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mame2003_plus_libretro.so.zip
+          mame2010_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mame2010_libretro.so.zip
+          mame2010_libretro.license https://raw.githubusercontent.com/libretro/mame2010-libretro/16a9093cf0fded4895c035e7fb01e88f38eaf08d/docs/license.txt
+          fbalpha2012_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fbalpha2012_libretro.so.zip
+          fbalpha2012_libretro.license https://raw.githubusercontent.com/libretro/fbalpha2012/0ce31536bef3162fe7e69ff5f555334ec4913cef/svn-current/trunk/src/license.txt
+          tgbdual_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/tgbdual_libretro.so.zip
+          DoubleCherryGB_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/DoubleCherryGB_libretro.so.zip
+          irogb_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/irogb_libretro.so.zip
+          mednafen_gba_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_gba_libretro.so.zip
+          meteor_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/meteor_libretro.so.zip
+          rustynes_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/rustynes_libretro.so.zip
+          mednafen_supafaust_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_supafaust_libretro.so.zip
+          mednafen_snes_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_snes_libretro.so.zip
+          nside_sfc_balanced_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/nside_sfc_balanced_libretro.so.zip
+          bsnes-jg_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/bsnes-jg_libretro.so.zip
+          mesen2_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mesen2_libretro.so.zip
+          blastem_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/blastem_libretro.so.zip
+          clownmdemu_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/clownmdemu_libretro.so.zip
+          mednafen_pce_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_pce_libretro.so.zip
+          geargrafx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/geargrafx_libretro.so.zip
+          holani_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/holani_libretro.so.zip
+          mednafen_lynx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_lynx_libretro.so.zip
+          gearlynx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gearlynx_libretro.so.zip
+          tia_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/tia_libretro.so.zip
+          a5200_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/a5200_libretro.so.zip
+          openmsx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/openmsx_libretro.so.zip
+          bluemsx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/bluemsx_libretro.so.zip
+          pcsx_rearmed_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/pcsx_rearmed_libretro.so.zip
+          swanstation_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/swanstation_libretro.so.zip
+          mednafen_psx_hw_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/mednafen_psx_hw_libretro.so.zip
+          riverhorse_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/riverhorse_libretro.so.zip
+          yabause_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/yabause_libretro.so.zip
+          ymir_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/ymir_libretro.so.zip
+          yabasanshiro_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/yabasanshiro_libretro.so.zip
+          kronos_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/kronos_libretro.so.zip
+          parallel_n64_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/parallel_n64_libretro.so.zip
+          hbmame_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/hbmame_libretro.so.zip
+          dice_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/dice_libretro.so.zip
+          gearcoleco_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gearcoleco_libretro.so.zip
+          freeintv_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/freeintv_libretro.so.zip
+          vecx_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vecx_libretro.so.zip
+          freechaf_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/freechaf_libretro.so.zip
+          neocd_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/neocd_libretro.so.zip
+          same_cdi_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/same_cdi_libretro.so.zip
+          emuscv_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/emuscv_libretro.so.zip
+          pokemini_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/pokemini_libretro.so.zip
+          potator_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/potator_libretro.so.zip
+          gw_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/gw_libretro.so.zip
+          pokket_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/pokket_libretro.so.zip
+          tamalibretro_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/tamalibretro_libretro.so.zip
+          arduous_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/arduous_libretro.so.zip
+          supermodel_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/supermodel_libretro.so.zip
+          odin_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/odin_libretro.so.zip
+          dirksimple_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/dirksimple_libretro.so.zip
+          dosbox_pure_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/dosbox_pure_libretro.so.zip
+          puae_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/puae_libretro.so.zip
+          amiberry_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/amiberry_libretro.so.zip
+          fsuae_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fsuae_libretro.so.zip
+          vice_x64_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_x64_libretro.so.zip
+          vice_x64sc_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_x64sc_libretro.so.zip
+          vice_x128_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_x128_libretro.so.zip
+          vice_xvic_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_xvic_libretro.so.zip
+          vice_xpet_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_xpet_libretro.so.zip
+          vice_xplus4_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/vice_xplus4_libretro.so.zip
+          hatari_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/hatari_libretro.so.zip
+          fuse_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/fuse_libretro.so.zip
+          cap32_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/cap32_libretro.so.zip
+          applewin_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/applewin_libretro.so.zip
+          minivmac_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/minivmac_libretro.so.zip
+          geartowns_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/geartowns_libretro.so.zip
+          b2_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/b2_libretro.so.zip
+          retro8_libretro.so https://buildbot.libretro.com/nightly/linux/aarch64/latest/retro8_libretro.so.zip
           LIST
           gh release upload '${{ inputs.release }}' ./* --clobber
