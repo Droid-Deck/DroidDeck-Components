@@ -3,12 +3,159 @@
   "category": "fex",
   "release": "fex",
   "name": "FEX for the x86-64 Steam client",
-  "version": "2612-r20",
+  "version": "2612-r30",
   "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex/fex.tzst",
-  "sha256": "3ee65b9f0baf0a1683d69f12dba0c899e95623f09355cd83d95c1275c5f2cbcf",
-  "size": 4405932,
-  "file_size": 4405932,
-  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck 4d827e4ca0f13745454ce8f3e7f86d2dfa42b711 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
-  "fex": "FEX-2612",
-  "source": "4d827e4ca0f13745454ce8f3e7f86d2dfa42b711"
+  "sha256": "d4301865f9591884e23c01a10fa63f00e2933c79c329e528ca3af1df9c2f3824",
+  "size": 4520247,
+  "file_size": 4520247,
+  "note": "FEX built for the Linux runtime from tools/fex of Droid-Deck/DroidDeck e6efaa0c858969aef9eace6d5be2b84015945626 by build-fex.yml (host thunks, libraries the runtime lacks bundled). The app reads this file and installs the build only once its archive matches this sha256 and its programs load; the archive on the fex release is replaced with each build.",
+  "fex": "FEX-2612.1",
+  "source": "e6efaa0c858969aef9eace6d5be2b84015945626",
+  "series": "2612.1-e6efaa0c8",
+  "builds": [
+    {
+      "version": "2612-r30",
+      "release": "fex-2612-r30",
+      "fex": "FEX-2612.1",
+      "source": "e6efaa0c858969aef9eace6d5be2b84015945626",
+      "series": "2612.1-e6efaa0c8",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r30/fex.tzst",
+        "sha256": "d4301865f9591884e23c01a10fa63f00e2933c79c329e528ca3af1df9c2f3824",
+        "size": 4520247
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-e6efaa0c8.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r30/DD-FEXCore-2612.1-e6efaa0c8.wcp",
+        "sha256": "fd0dce0a4c6defcd54675a42df214e5b4904fc9c19200e0951a37420fc3a6c10",
+        "size": 1309998
+      }
+    },
+    {
+      "version": "2612-r29",
+      "release": "fex-2612-r29",
+      "fex": "FEX-2612.1",
+      "source": "c20b7a33721583d1cb35f7f20446d5d8dbb28e36",
+      "series": "2612.1-c20b7a337",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r29/fex.tzst",
+        "sha256": "fb0f373897a175204d0de36106495ca69271427604a633aa6473cccbee779f32",
+        "size": 4522097
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-c20b7a337.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r29/DD-FEXCore-2612.1-c20b7a337.wcp",
+        "sha256": "9ce2e3e0561b738f9e75065e4e7017a0925d18b25912e7f56b2c7c973d7975f3",
+        "size": 1310145
+      }
+    },
+    {
+      "version": "2612-r28",
+      "release": "fex-2612-r28",
+      "fex": "FEX-2612.1",
+      "source": "faf062570ade5284627bab6fcc3009ff53da12d0",
+      "series": "2612.1-faf062570",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r28/fex.tzst",
+        "sha256": "e9ce54bee66dfe56692142a933f16fc9914586475c65d2e4ff1679652a647867",
+        "size": 4522144
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-faf062570.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r28/DD-FEXCore-2612.1-faf062570.wcp",
+        "sha256": "f7261a33796e44adb5b81b68f8da88ee292d47b984667a76a59c0881f5deeee0",
+        "size": 1309735
+      }
+    },
+    {
+      "version": "2612-r27",
+      "release": "fex-2612-r27",
+      "fex": "FEX-2612.1",
+      "source": "71dcbe6c6204c3e5623741241e7b6df376554555",
+      "series": "2612.1-71dcbe6c6",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r27/fex.tzst",
+        "sha256": "7ecc40d0acf034c1f1cdb92eb1c04661333a60940e8c365980602ef3ef2f25d9",
+        "size": 4366914
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-71dcbe6c6.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r27/DD-FEXCore-2612.1-71dcbe6c6.wcp",
+        "sha256": "67de0b67ace029705ad542cc2f421aae15bb2a0a9141f76a908683df722ebafd",
+        "size": 1311422
+      }
+    },
+    {
+      "version": "2612-r26",
+      "release": "fex-2612-r26",
+      "fex": "FEX-2612.1",
+      "source": "4f76bebd72deab5d926300f49c492ab68e75b979",
+      "series": "2612.1-4f76bebd7",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r26/fex.tzst",
+        "sha256": "f5b21b1a38b47a24e8592f088209c4bc9027256a5e36b2765850964f70330170",
+        "size": 4365396
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-4f76bebd7.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r26/DD-FEXCore-2612.1-4f76bebd7.wcp",
+        "sha256": "18d3da2f1c9c8453112d9533bfed45364b51d8663483b313fc0036202afc8398",
+        "size": 1311404
+      }
+    },
+    {
+      "version": "2612-r25",
+      "release": "fex-2612-r25",
+      "fex": "FEX-2612.1",
+      "source": "105daeb498eaac578589c1c1e7a14c3d2515bf27",
+      "series": "2612.1-105daeb49",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r25/fex.tzst",
+        "sha256": "c4a09cfd461929236c7743debae3b2a8ae73f8742a649ab0937d276c4e800d18",
+        "size": 4363880
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-105daeb49.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r25/DD-FEXCore-2612.1-105daeb49.wcp",
+        "sha256": "237a5cb463242b967cf76bf8d4521411496835d16288ddcfccca9f3664491190",
+        "size": 1311479
+      }
+    },
+    {
+      "version": "2612-r24",
+      "release": "fex-2612-r24",
+      "fex": "FEX-2612.1",
+      "source": "675335337d04edf5a1bb751ca3b518e42d122f70",
+      "series": "2612.1-675335337",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r24/fex.tzst",
+        "sha256": "6bd3947a81ee97f072e7af96bf952d01ffb10e3f8a9ca8a318a9ab25c0a30877",
+        "size": 4365855
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-675335337.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r24/DD-FEXCore-2612.1-675335337.wcp",
+        "sha256": "e9da851fbb96d9084b4aa10f709be46cf4782f0679760fe797d0ec31a98fa2ee",
+        "size": 1311492
+      }
+    },
+    {
+      "version": "2612-r23",
+      "release": "fex-2612-r23",
+      "fex": "FEX-2612.1",
+      "source": "330ef86f108119328d8f7250958f3098984717ec",
+      "series": "2612.1-330ef86f1",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r23/fex.tzst",
+        "sha256": "1fa258d481c984bf480973ef60a61f6810876b9a6fabeb179965f5e9baad5f3d",
+        "size": 4365689
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-330ef86f1.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r23/DD-FEXCore-2612.1-330ef86f1.wcp",
+        "sha256": "a1dea3d6abfd22c234fb82f308dc3cf4e30cfe5518a833eb798f2e07371c5e89",
+        "size": 1311492
+      }
+    }
+  ]
 }
