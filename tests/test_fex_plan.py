@@ -45,7 +45,17 @@ class FexPlanTest(unittest.TestCase):
             PLAN["series_of"]("FEX-2612.1", "6753353")
 
     def test_a_build_keeps_the_old_pointer_and_lists_every_build_newest_first(self):
-        old = json.loads((Path(__file__).resolve().parents[1] / "fex.json").read_text())
+        old = {
+            "release": "fex",
+            "version": "2612-r22",
+            "url": PLAN["RELEASES"] + "fex/fex.tzst",
+            "sha256": "d" * 64,
+            "size": 9,
+            "builds": [{"release": "fex-2612-r22", "version": "2612-r22",
+                        "linux": {"url": PLAN["RELEASES"] + "fex-2612-r22/fex.tzst",
+                                  "sha256": "d" * 64, "size": 9}}],
+            "extra": "preserve",
+        }
         commit = "e" * 40
         first = PLAN["record"](old, "2612-r23", "a" * 64, 10, commit, "FEX-2612.1", ("DD-FEXCore-2612.1-eeeeeeeee.wcp", "b" * 64, 20))
         for key in old:
@@ -65,10 +75,12 @@ class FexPlanTest(unittest.TestCase):
         self.assertEqual(PLAN["RELEASES"] + "fex-2612-r23/DD-FEXCore-2612.1-eeeeeeeee.wcp", build["windows"]["url"])
         self.assertEqual(20, build["windows"]["size"])
         second = PLAN["record"](first, "2612-r24", "c" * 64, 11, "f" * 40, "FEX-2612.1")
-        self.assertEqual(["fex-2612-r24", "fex-2612-r23"], [b["release"] for b in second["builds"]])
+        self.assertEqual(["fex-2612-r24", "fex-2612-r23", "fex-2612-r22"], [b["release"] for b in second["builds"]])
+        self.assertEqual(old["builds"][0], second["builds"][-1])
+        self.assertEqual("preserve", second["extra"])
         self.assertNotIn("windows", second["builds"][0])
         again = PLAN["record"](second, "2612-r24", "c" * 64, 11, "f" * 40, "FEX-2612.1")
-        self.assertEqual(2, len(again["builds"]))
+        self.assertEqual(second["builds"], again["builds"])
 
     def test_a_windows_build_of_another_series_is_refused(self):
         with self.assertRaises(ValueError):

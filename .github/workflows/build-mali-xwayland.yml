@@ -1,0 +1,98 @@
+name: Build Mali Xwayland runtime
+
+on:
+  pull_request:
+    paths:
+      - 'tools/mali-xwayland/**'
+      - '.github/workflows/build-mali-xwayland.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'New release tag, e.g. mali-xwayland-r1'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    outputs:
+      app: ${{ steps.inputs.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: inputs
+        run: |
+          ref=$(cat tools/mali-xwayland/app-revision)
+          [[ $ref =~ ^[0-9a-f]{40}$ ]]
+          echo "app=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ steps.inputs.outputs.app }}
+          path: app-inputs
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/mali-xwayland/arm64.ini
+            /tools/mali-xwayland/mesa-26.0.8.patch
+            /tools/mali-xwayland/xwayland-24.1.10.patch
+            /tools/linuxfs/desktop/mesa-server-env.c
+      - name: Cross-compile Mesa and Xwayland and package the licenses
+        run: |
+          docker build -t mali-xwayland-builder tools/mali-xwayland
+          mkdir -p "$RUNNER_TEMP/mali-build" out
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/build \
+            -v "$PWD/tools/mali-xwayland:/recipe:ro" -v "$PWD/app-inputs:/app:ro" \
+            -v "$RUNNER_TEMP/mali-build:/build" -v "$PWD/out:/out" -w /build \
+            mali-xwayland-builder bash /recipe/build.sh /app /out
+          (cd out && sha256sum -c SHA256SUMS)
+          python3 tools/mali-xwayland/verify.py out/mali-xwayland-arm64.zip app-inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mali-xwayland-arm64
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: publish-mali-xwayland
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mali-xwayland-arm64
+          path: out
+      - name: Publish the checked component under a new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          APP: ${{ needs.build.outputs.app }}
+        working-directory: out
+        run: |
+          [[ $TAG =~ ^mali-xwayland-r[1-9][0-9]*$ ]]
+          sha256sum -c SHA256SUMS
+          if gh release view "$TAG" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $TAG already exists; choose a new revision"
+            exit 1
+          fi
+          file=mali-xwayland-arm64.zip
+          sha=$(sha256sum "$file" | cut -d' ' -f1)
+          size=$(stat -c %s "$file")
+          run="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false \
+            --title "Mali Xwayland runtime $TAG" \
+            --notes "Mesa 26.0.8 and Xwayland 24.1.10 for the arm64 Ubuntu guest. DroidDeck inputs: $APP. Build: $run. SHA-256: $sha ($size bytes)." \
+            "$file" SHA256SUMS mali-xwayland.files.txt
+          stored=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | select(.name == "mali-xwayland-arm64.zip") | .digest')
+          test "$stored" = "sha256:$sha"
+          printf 'Release: %s\n\nSHA-256: `%s` (%s bytes)\n' "$TAG" "$sha" "$size" >> "$GITHUB_STEP_SUMMARY"
