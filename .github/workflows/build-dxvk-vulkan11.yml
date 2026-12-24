@@ -1,7 +1,7 @@
 name: Build DXVK for Vulkan 1.1 drivers
 
 # Builds DXVK 1.10.3, the last DXVK that starts on a Vulkan 1.1 or 1.2 driver, with DroidDeck's
-# tools/dxvk/patches/vulkan11 series and tools/dxvk/build.sh, and packs it like the other -linux
+# tools/dxvk/patches/vulkan11 series and tools/dxvk/build-vulkan11.sh, and packs it like the other -linux
 # packages. The same sources give the same file, so the app can pin its sha256.
 #
 # A pull request builds and uploads the package as an artifact. Only a run on main publishes, as a
@@ -54,7 +54,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends g++-mingw-w64-x86-64-posix g++-mingw-w64-i686-posix \
             binutils-mingw-w64 meson ninja-build glslang-tools patch zstd jq file >/dev/null
       - name: Build
-        run: bash dd/tools/dxvk/build.sh dxvk-built vulkan11
+        run: bash dd/tools/dxvk/build-vulkan11.sh dxvk-built
       - name: Package
         id: pack
         run: |
