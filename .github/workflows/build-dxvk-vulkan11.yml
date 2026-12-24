@@ -1,0 +1,107 @@
+name: Build DXVK for Vulkan 1.1 drivers
+
+# Builds DXVK 1.10.3, the last DXVK that starts on a Vulkan 1.1 or 1.2 driver, with DroidDeck's
+# tools/dxvk/patches/vulkan11 series and tools/dxvk/build.sh, and packs it like the other -linux
+# packages. The same sources give the same file, so the app can pin its sha256.
+#
+# A pull request builds and uploads the package as an artifact. Only a run on main publishes, as a
+# new asset; a published file is never replaced.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/build-dxvk-vulkan11.yml'
+      - 'tools/linux-nightly/pack.sh'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Droid-Deck/DroidDeck branch, tag or commit whose patch series is built'
+        required: true
+        default: 'main'
+      build:
+        description: 'Package build number: dxvk-1.10.3-<build>-linux.wcp'
+        required: true
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      file: ${{ steps.pack.outputs.file }}
+    env:
+      REF: ${{ inputs.ref || 'perf-dxvk-chunks-grow-with-use' }}
+      NUMBER: ${{ inputs.build || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Droid-Deck/DroidDeck
+          ref: ${{ env.REF }}
+          path: dd
+          persist-credentials: false
+          sparse-checkout: |
+            tools/dxvk
+            tools/components
+      - name: Install the toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++-mingw-w64-x86-64-posix g++-mingw-w64-i686-posix \
+            binutils-mingw-w64 meson ninja-build glslang-tools patch zstd jq file >/dev/null
+      - name: Build
+        run: bash dd/tools/dxvk/build.sh dxvk-built vulkan11
+      - name: Package
+        id: pack
+        run: |
+          set -euo pipefail
+          [[ $NUMBER =~ ^[0-9]+$ ]] || { echo "::error::the build number must be a number"; exit 1; }
+          tag=$(cat dd/tools/dxvk/patches/vulkan11/release) version=${tag#v}-$NUMBER
+          mkdir -p stage/system32 stage/syswow64
+          cp dxvk-built/x64/*.dll stage/system32/
+          cp dxvk-built/x32/*.dll stage/syswow64/
+          SOURCE_DATE_EPOCH=0 bash tools/linux-nightly/pack.sh dxvk stage out "dxvk-$version-linux.wcp" "$version-linux" \
+            "DXVK $tag for Vulkan 1.1 and 1.2 drivers with DroidDeck's patch series. Upstream: Philip Rebohle." \
+            "$(cat dxvk-built/source-commit)" "$tag" 0 "DXVK $tag"
+          echo "file=dxvk-$version-linux.wcp" >> "$GITHUB_OUTPUT"
+          {
+            echo "DroidDeck $(git -C dd rev-parse HEAD), $(x86_64-w64-mingw32-g++ --version | head -1)"
+            echo
+            (cd out && sha256sum *.wcp && stat -c '%s bytes' *.wcp)
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dxvk-vulkan11
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: dxvk-linux-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dxvk-vulkan11
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ needs.build.outputs.file }}
+        run: |
+          set -euo pipefail
+          gh release upload Dxvk-Linux "out/$FILE" -R "$GITHUB_REPOSITORY"
+          want=sha256:$(sha256sum "out/$FILE" | cut -d' ' -f1)
+          got=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/Dxvk-Linux" --jq ".assets[] | select(.name == \"$FILE\") | .digest")
+          [ "$got" = "$want" ] || { echo "::error::GitHub stored $got, built $want"; exit 1; }
+          echo "$FILE $want" >> "$GITHUB_STEP_SUMMARY"
