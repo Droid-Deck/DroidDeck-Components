@@ -45,7 +45,8 @@ jq -n --arg type "$type" --arg v "$version" --arg d "$description" --argjson fil
 
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-( cd "$pkg" && tar -cf - . | zstd -19 -q -o "$out/$file" )
+( cd "$pkg" && tar --sort=name --mtime="@${SOURCE_DATE_EPOCH:-$(date +%s)}" --owner=0 --group=0 --numeric-owner \
+    --mode=u=rwX,go=rX -cf - . | zstd -19 -q -o "$out/$file" )
 rm -rf "$pkg"
 
 jq -n --arg id "$id" --arg comp "$comp" --arg file "$file" --arg version "$version" --arg commit "$commit" \

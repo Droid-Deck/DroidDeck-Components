@@ -76,6 +76,14 @@ all on one release that is kept up to date.
   build fails and the previous file stays.
   Only `main` publishes. Helpers in `tools/linux-nightly/`.
 
+## DXVK for Vulkan 1.1 drivers
+
+`dxvk-1.10.3-<build>-linux.wcp` on the `Dxvk-Linux` release is DXVK 1.10.3, the last DXVK that starts on a
+Vulkan 1.1 or 1.2 driver, with the `tools/dxvk/patches/vulkan11` series of DroidDeck. Dispatch
+`.github/workflows/build-dxvk-vulkan11.yml` from `main` with the DroidDeck ref and the next build number to
+publish one; a published file is never replaced. Pin its size and sha256 in `ComponentsManager.kt`
+of the app repository.
+
 ## Mali Xwayland runtime
 
 The `Build Mali Xwayland runtime` workflow cross-compiles Mesa Zink/GBM and Xwayland for the
